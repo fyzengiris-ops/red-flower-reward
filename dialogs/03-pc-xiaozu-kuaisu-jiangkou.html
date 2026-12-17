@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>快速奖扣 · PC小组</title>
+  <link rel="stylesheet" href="../assets/dialog.css" />
+</head>
+<body>
+  <a class="back-link" href="../index.html">← 返回弹窗列表</a>
+
+  <div class="mask">
+    <div class="dialog dialog--pc" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+      <div class="dialog__header">
+        <span id="dialogTitle">快速奖扣</span>
+        <button type="button" class="dialog__close" id="btnClose" aria-label="关闭">×</button>
+      </div>
+
+      <div class="dialog__body" id="dialogBody"></div>
+
+      <div class="dialog__footer dialog__footer--pc">
+        <button type="button" class="btn-cancel" id="btnCancel">取消</button>
+        <button type="button" class="btn-confirm" id="btnConfirm">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const FLOWER_SVG = `
+      <svg class="flower-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="7" r="3.2" fill="#f06292"/>
+        <circle cx="7.2" cy="10.2" r="3.2" fill="#ec407a"/>
+        <circle cx="8.6" cy="15.6" r="3.2" fill="#f06292"/>
+        <circle cx="15.4" cy="15.6" r="3.2" fill="#ec407a"/>
+        <circle cx="16.8" cy="10.2" r="3.2" fill="#f06292"/>
+        <circle cx="12" cy="12" r="2.4" fill="#ffca28"/>
+      </svg>
+    `;
+
+    // 与 PAD小组 相同字段与默认值；PC 端可调节，并带区间限制
+    const SECTIONS = [
+      {
+        title: '任务完成度',
+        rules: [
+          {
+            id: 'group_all',
+            label: '整组完成全部预习任务',
+            value: 3,
+            min: 0,
+            max: 30,
+          },
+          {
+            id: 'group_partial',
+            label: '部分学生完成全部预习任务',
+            value: 0,
+            min: 0,
+            max: 30,
+          },
+          {
+            id: 'group_none',
+            label: '整组未提交预习任务',
+            value: -3,
+            min: -30,
+            max: 0,
+          },
+        ],
+      },
+      {
+        title: '预习效果',
+        rules: [
+          {
+            id: 'avg_excellent',
+            label: '平均成绩优秀',
+            value: 2,
+            min: 0,
+            max: 30,
+          },
+          {
+            id: 'avg_good',
+            label: '平均成绩良好',
+            value: 1,
+            min: 0,
+            max: 30,
+          },
+          {
+            id: 'avg_pass',
+            label: '平均成绩及格',
+            value: 0,
+            min: 0,
+            max: 30,
+          },
+        ],
+      },
+    ];
+
+    const state = Object.fromEntries(
+      SECTIONS.flatMap((s) => s.rules.map((r) => [r.id, r.value]))
+    );
+
+    function formatValue(value) {
+      if (value > 0) return `+${value}`;
+      return String(value);
+    }
+
+    function valueClass(value) {
+      if (value > 0) return 'is-plus';
+      if (value < 0) return 'is-minus';
+      return 'is-zero';
+    }
+
+    function getRule(id) {
+      return SECTIONS.flatMap((s) => s.rules).find((r) => r.id === id);
+    }
+
+    function clamp(value, min, max) {
+      return Math.min(max, Math.max(min, value));
+    }
+
+    function render() {
+      const body = document.getElementById('dialogBody');
+      body.innerHTML = SECTIONS.map((section) => `
+        <div class="section-title">${section.title}</div>
+        <div class="rule-list">
+          ${section.rules.map((rule) => {
+            const value = state[rule.id];
+            const atMin = value <= rule.min;
+            const atMax = value >= rule.max;
+            return `
+              <div class="stepper-row" data-id="${rule.id}">
+                <div class="stepper-row__label">${rule.label}</div>
+                <div class="stepper-row__ctrl">
+                  ${FLOWER_SVG}
+                  <div class="stepper">
+                    <button type="button" class="stepper__btn" data-action="dec" ${atMin ? 'disabled' : ''} aria-label="减少">−</button>
+                    <span class="stepper__value ${valueClass(value)}">${formatValue(value)}</span>
+                    <button type="button" class="stepper__btn" data-action="inc" ${atMax ? 'disabled' : ''} aria-label="增加">+</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `).join('');
+    }
+
+    function changeValue(id, delta) {
+      const rule = getRule(id);
+      if (!rule) return;
+      state[id] = clamp(state[id] + delta, rule.min, rule.max);
+      render();
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    document.getElementById('dialogBody').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const row = btn.closest('.stepper-row');
+      if (!row) return;
+      const delta = btn.dataset.action === 'inc' ? 1 : -1;
+      changeValue(row.dataset.id, delta);
+    });
+
+    document.getElementById('btnClose').addEventListener('click', () => showToast('已关闭'));
+    document.getElementById('btnCancel').addEventListener('click', () => showToast('已取消'));
+    document.getElementById('btnConfirm').addEventListener('click', () => {
+      showToast('已按当前分值确认奖扣');
+    });
+
+    render();
+  </script>
+</body>
+</html>

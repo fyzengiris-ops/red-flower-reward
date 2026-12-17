@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>快速奖扣 · PC作业报告</title>
+  <link rel="stylesheet" href="../assets/dialog.css" />
+  <style>
+    .stepper-row.is-new {
+      background: #f7fcfa;
+      margin: 0 -12px;
+      padding-left: 12px;
+      padding-right: 12px;
+      border-radius: 4px;
+    }
+
+    .tag-new {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #2e7d57;
+      background: #e8f6ef;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+  <a class="back-link" href="../index.html">← 返回弹窗列表</a>
+
+  <div class="mask">
+    <div class="dialog dialog--pc" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+      <div class="dialog__header">
+        <span id="dialogTitle">快速奖扣</span>
+        <button type="button" class="dialog__close" id="btnClose" aria-label="关闭">×</button>
+      </div>
+
+      <div class="dialog__body" id="dialogBody"></div>
+
+      <div class="dialog__footer dialog__footer--pc">
+        <button type="button" class="btn-cancel" id="btnCancel">取消</button>
+        <button type="button" class="btn-confirm" id="btnConfirm">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const FLOWER_SVG = `
+      <svg class="flower-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="7" r="3.2" fill="#f06292"/>
+        <circle cx="7.2" cy="10.2" r="3.2" fill="#ec407a"/>
+        <circle cx="8.6" cy="15.6" r="3.2" fill="#f06292"/>
+        <circle cx="15.4" cy="15.6" r="3.2" fill="#ec407a"/>
+        <circle cx="16.8" cy="10.2" r="3.2" fill="#f06292"/>
+        <circle cx="12" cy="12" r="2.4" fill="#ffca28"/>
+      </svg>
+    `;
+
+    // PC 作业报告红花奖扣：在「未提交」后新增「成绩满分」；自定义调分区间 -30 ~ +30
+    const RULES = [
+      {
+        id: 'not_submit',
+        label: '未提交',
+        value: -2,
+        min: -30,
+        max: 30,
+      },
+      {
+        id: 'score_full',
+        label: '成绩满分',
+        value: 4,
+        min: -30,
+        max: 30,
+        isNew: true,
+      },
+      {
+        id: 'score_excellent',
+        label: '成绩优秀',
+        value: 2,
+        min: -30,
+        max: 30,
+      },
+      {
+        id: 'score_good',
+        label: '成绩良好',
+        value: 1,
+        min: -30,
+        max: 30,
+      },
+      {
+        id: 'score_pass',
+        label: '成绩及格',
+        value: 0,
+        min: -30,
+        max: 30,
+      },
+    ];
+
+    const state = Object.fromEntries(RULES.map((r) => [r.id, r.value]));
+
+    function formatValue(value) {
+      if (value > 0) return `+${value}`;
+      return String(value);
+    }
+
+    function valueClass(value) {
+      if (value > 0) return 'is-plus';
+      if (value < 0) return 'is-minus';
+      return 'is-zero';
+    }
+
+    function getRule(id) {
+      return RULES.find((r) => r.id === id);
+    }
+
+    function clamp(value, min, max) {
+      return Math.min(max, Math.max(min, value));
+    }
+
+    function render() {
+      const body = document.getElementById('dialogBody');
+      body.innerHTML = `
+        <div class="rule-list">
+          ${RULES.map((rule) => {
+            const value = state[rule.id];
+            const atMin = value <= rule.min;
+            const atMax = value >= rule.max;
+            return `
+              <div class="stepper-row ${rule.isNew ? 'is-new' : ''}" data-id="${rule.id}">
+                <div class="stepper-row__label">
+                  ${rule.label}${rule.isNew ? '<span class="tag-new">新增</span>' : ''}
+                </div>
+                <div class="stepper-row__ctrl">
+                  ${FLOWER_SVG}
+                  <div class="stepper">
+                    <button type="button" class="stepper__btn" data-action="dec" ${atMin ? 'disabled' : ''} aria-label="减少">−</button>
+                    <span class="stepper__value ${valueClass(value)}">${formatValue(value)}</span>
+                    <button type="button" class="stepper__btn" data-action="inc" ${atMax ? 'disabled' : ''} aria-label="增加">+</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function changeValue(id, delta) {
+      const rule = getRule(id);
+      if (!rule) return;
+      state[id] = clamp(state[id] + delta, rule.min, rule.max);
+      render();
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    document.getElementById('dialogBody').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const row = btn.closest('.stepper-row');
+      if (!row) return;
+      const delta = btn.dataset.action === 'inc' ? 1 : -1;
+      changeValue(row.dataset.id, delta);
+    });
+
+    document.getElementById('btnClose').addEventListener('click', () => showToast('已关闭'));
+    document.getElementById('btnCancel').addEventListener('click', () => showToast('已取消'));
+    document.getElementById('btnConfirm').addEventListener('click', () => {
+      showToast('已按当前分值确认奖扣');
+    });
+
+    render();
+  </script>
+</body>
+</html>

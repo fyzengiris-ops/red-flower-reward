@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>作业编辑 · 新增批改方式字段</title>
+  <style>
+    :root {
+      --teal: #17b3a3;
+      --teal-deep: #0f9c8e;
+      --teal-soft: #e8f8f6;
+      --text: #1f2933;
+      --muted: #8a949e;
+      --line: #e6eaee;
+      --bg: #f2f4f6;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      background: #5b6066;
+      font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+    }
+
+    .back-link, .meta {
+      position: fixed;
+      z-index: 20;
+      color: #fff;
+      font-size: 12px;
+      background: rgba(0,0,0,.55);
+      padding: 8px 12px;
+      border-radius: 16px;
+      text-decoration: none;
+    }
+    .back-link { top: 12px; left: 12px; }
+    .meta { top: 12px; right: 12px; color: rgba(255,255,255,.85); }
+
+    .viewport {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 52px 16px 24px;
+    }
+
+    .screen {
+      width: 1600px;
+      height: 920px;
+      transform-origin: center center;
+      background: var(--bg);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 30px 80px rgba(0,0,0,.35);
+    }
+
+    /* 顶部品牌栏 */
+    .brandbar {
+      height: 52px;
+      flex-shrink: 0;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      padding: 0 200px;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .logo {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--teal);
+      letter-spacing: -.02em;
+    }
+    .logo b { color: #f59a23; }
+    .brandbar__right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      color: #5b6670;
+    }
+    .badge {
+      background: #f04848;
+      color: #fff;
+      font-size: 11px;
+      border-radius: 999px;
+      padding: 0 6px;
+      margin-left: 4px;
+    }
+
+    .navbar {
+      height: 60px;
+      flex-shrink: 0;
+      background: var(--teal);
+      display: flex;
+      align-items: stretch;
+      padding: 0 200px;
+      color: #fff;
+    }
+    .navbar__title {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 22px;
+      font-weight: 700;
+      width: 160px;
+    }
+    .navbar a {
+      display: flex;
+      align-items: center;
+      padding: 0 22px;
+      font-size: 17px;
+      color: #fff;
+      text-decoration: none;
+    }
+    .navbar a.is-active { background: rgba(0,0,0,.12); }
+
+    .main {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 330px;
+    }
+
+    .workspace {
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .toolbar {
+      height: 50px;
+      flex-shrink: 0;
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      padding: 0 24px;
+      font-size: 15px;
+      color: #4b5563;
+    }
+    .toolbar .swatch { width: 18px; height: 18px; background: #222; border-radius: 2px; }
+    .toolbar__right { margin-left: auto; display: flex; gap: 12px; }
+    .tbtn {
+      position: relative;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 5px 12px;
+      font-size: 13px;
+      background: #fff;
+    }
+    .tbtn .new {
+      position: absolute;
+      right: -6px;
+      top: -9px;
+      background: #f04848;
+      color: #fff;
+      font-size: 9px;
+      border-radius: 999px;
+      padding: 0 5px;
+    }
+
+    .warn {
+      height: 36px;
+      flex-shrink: 0;
+      background: #fff8e6;
+      color: #6b5a2a;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 16px;
+    }
+    .warn i {
+      width: 14px; height: 14px; border-radius: 50%;
+      background: #f5a623; color: #fff; font-style: normal;
+      font-size: 10px; display: grid; place-items: center;
+    }
+    .warn .x { margin-left: auto; color: #b9a46a; }
+
+    .content {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 12px;
+      padding: 12px 12px 0 0;
+    }
+
+    /* 原图预览 */
+    .preview {
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .preview__head {
+      height: 46px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 12px;
+      border-bottom: 1px solid var(--line);
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .preview__head small { font-weight: 400; color: var(--muted); }
+    .upload {
+      margin-left: auto;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 400;
+      padding: 4px 12px;
+    }
+    .preview__page {
+      flex: 1;
+      overflow: hidden;
+      padding: 14px 16px;
+      font-family: "SimSun", serif;
+      font-size: 8px;
+      line-height: 2.1;
+      color: #333;
+    }
+    .preview__page h4 { text-align: center; font-size: 10px; margin-bottom: 4px; }
+    .preview__page .row { display: grid; grid-template-columns: repeat(4, 1fr); padding-left: 8px; }
+    .preview__page .graph { height: 46px; display: grid; grid-template-columns: repeat(4, 1fr); padding-left: 8px; }
+    .preview__page .graph span { border-left: 1px solid #555; border-bottom: 1px solid #555; width: 40px; height: 36px; }
+
+    /* 编辑区 */
+    .editor {
+      background: #fff;
+      min-height: 0;
+      overflow: auto;
+      padding: 18px 48px 140px;
+      position: relative;
+    }
+    .saved {
+      position: absolute;
+      right: 24px;
+      top: 14px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .paper-title {
+      text-align: center;
+      font-size: 24px;
+      font-weight: 800;
+      margin: 14px 0 18px;
+    }
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+    .section-title small { font-weight: 400; color: var(--muted); font-size: 14px; margin-left: 4px; }
+
+    .q { padding-left: 14px; }
+    .q + .q { margin-top: 26px; }
+
+    .q__stem {
+      font-size: 16px;
+      line-height: 2;
+      font-family: "Cambria Math", "Times New Roman", "SimSun", serif;
+    }
+    .q__stem b { font-family: "Microsoft YaHei", sans-serif; margin-right: 10px; }
+    .q__sub { padding-left: 2em; }
+    .q__placeholder {
+      color: #b0b8c0;
+      font-family: "Microsoft YaHei", sans-serif;
+    }
+    .blank {
+      display: inline-block;
+      width: 110px;
+      border-bottom: 1px solid #3b82f6;
+      margin: 0 6px;
+      vertical-align: -2px;
+    }
+
+    .q__row {
+      display: grid;
+      grid-template-columns: 124px 1fr auto;
+      align-items: start;
+      gap: 6px;
+      margin-top: 14px;
+      font-size: 15px;
+    }
+    .q__label {
+      font-weight: 700;
+      line-height: 30px;
+      white-space: nowrap;
+    }
+    .q__value {
+      line-height: 30px;
+      font-family: "Cambria Math", "Times New Roman", "SimSun", serif;
+    }
+    .q__value--answer {
+      display: inline-block;
+      border-bottom: 1px solid #3b82f6;
+      padding: 0 14px;
+    }
+    .ans-group {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-right: 28px;
+    }
+    .ans-no {
+      font-family: "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      color: #4b5563;
+    }
+    /* 每个备选答案是独立的可编辑下划线框，分隔符在框外，只是排版符号，无法选中或删除 */
+    .alt-list {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .alt-val {
+      min-width: 40px;
+      outline: none;
+      cursor: text;
+      transition: border-color .15s, background .15s;
+    }
+    .alt-val:hover { background: #f5f9ff; }
+    .alt-val:focus {
+      border-bottom: 2px solid var(--teal);
+      background: var(--teal-soft);
+      margin-bottom: -1px;
+    }
+    .alt-sep {
+      display: inline-grid;
+      place-items: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      background: #eef1f4;
+      color: #9aa5af;
+      font-family: "Microsoft YaHei", sans-serif;
+      font-size: 12px;
+      font-style: normal;
+      line-height: 1;
+      user-select: none;
+      cursor: default;
+      pointer-events: none;
+    }
+    .analysis { line-height: 2.05; }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      vertical-align: middle;
+      text-align: center;
+      font-size: 13px;
+      line-height: 1.2;
+    }
+    .frac > span:first-child { border-bottom: 1px solid currentColor; padding: 0 3px; }
+
+    .ai-btn {
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      font-size: 12px;
+      color: #4b5563;
+      padding: 3px 10px;
+      background: #fff;
+      white-space: nowrap;
+    }
+
+    .icon-box {
+      display: inline-grid;
+      place-items: center;
+      width: 16px;
+      height: 16px;
+      border: 1px solid #9aa5af;
+      border-radius: 3px;
+      font-size: 13px;
+      line-height: 1;
+      color: #6b7782;
+      vertical-align: -2px;
+    }
+
+    /* 批改方式：三个选项的下拉，和 38 页方案 B 一致 */
+    .grade-field {
+      display: flex;
+      align-items: center;
+      min-height: 30px;
+    }
+    .grade-select {
+      position: relative;
+      width: 136px;
+      font-family: "Microsoft YaHei", sans-serif;
+    }
+    .grade-select.is-open { z-index: 20; }
+    .grade-select__btn {
+      width: 100%;
+      height: 28px;
+      padding: 0 8px;
+      border: 1px solid #9bdcd4;
+      border-radius: 4px;
+      background: #fff;
+      color: var(--teal);
+      font-size: 12px;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .grade-select__btn span { white-space: nowrap; }
+    .grade-select__btn::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-right: 1.5px solid #7c8a96;
+      border-bottom: 1.5px solid #7c8a96;
+      transform: rotate(45deg) translateY(-2px);
+      flex-shrink: 0;
+    }
+    .grade-select.is-open .grade-select__btn::after {
+      transform: rotate(225deg) translate(-1px, -1px);
+    }
+    .grade-select__menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      width: 100%;
+      padding: 4px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      box-shadow: 0 8px 20px rgba(0,0,0,.12);
+      z-index: 30;
+    }
+    .grade-select.is-open .grade-select__menu { display: block; }
+    .grade-select__menu button {
+      width: 100%;
+      height: 30px;
+      padding: 0 8px;
+      border: 0;
+      border-radius: 3px;
+      background: transparent;
+      color: #33414d;
+      font-size: 12px;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .grade-select__menu button:hover { background: #f4f7f8; }
+    .grade-option { position: relative; }
+    .grade-option__tip {
+      display: none;
+      position: absolute;
+      left: calc(100% + 10px);
+      top: 50%;
+      transform: translateY(-50%);
+      width: 260px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      background: #1f2933;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 1.7;
+      text-align: left;
+      white-space: normal;
+      z-index: 40;
+      box-shadow: 0 6px 18px rgba(0,0,0,.2);
+      pointer-events: none;
+    }
+    .grade-option__tip::before {
+      content: "";
+      position: absolute;
+      left: -5px;
+      top: 50%;
+      width: 10px;
+      height: 10px;
+      background: #1f2933;
+      transform: translateY(-50%) rotate(45deg);
+    }
+    .grade-option__help:hover .grade-option__tip { display: block; }
+    .grade-select__menu button[aria-selected="true"] .grade-option__help {
+      color: #8a949e;
+      font-weight: 400;
+    }
+    .grade-option__tip .br { font-weight: 400; margin: 0 3px; }
+    .grade-select__menu button[aria-selected="true"] {
+      background: var(--teal-soft);
+      color: var(--teal-deep);
+      font-weight: 600;
+    }
+
+    .help {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid #b8c0c8;
+      color: #8a949e;
+      font-size: 10px;
+      font-style: normal;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: help;
+      position: relative;
+    }
+    .help__tip {
+      display: none;
+      position: absolute;
+      left: 50%;
+      top: 22px;
+      transform: translateX(-50%);
+      width: 260px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      background: #1f2933;
+      color: #fff;
+      font-size: 12px;
+      line-height: 1.7;
+      z-index: 10;
+      box-shadow: 0 6px 18px rgba(0,0,0,.2);
+    }
+    .help__tip::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: -5px;
+      width: 10px;
+      height: 10px;
+      background: #1f2933;
+      transform: translateX(-50%) rotate(45deg);
+    }
+    .help:hover .help__tip { display: block; }
+    .grade-option__help.help {
+      position: static;
+      flex-shrink: 0;
+    }
+    .help__tip .br { font-weight: 400; margin: 0 3px; }
+
+    .add-q {
+      margin-top: 26px;
+      color: #9aa5af;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .add-q i {
+      width: 18px; height: 18px; background: #e6eaee; color: #fff;
+      font-style: normal; display: grid; place-items: center; border-radius: 2px;
+    }
+
+    .actions {
+      position: absolute;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-35%);
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 6px 24px rgba(0,0,0,.12);
+      padding: 10px 14px;
+      display: flex;
+      gap: 14px;
+      z-index: 3;
+    }
+    .actions span {
+      padding: 7px 18px;
+      border-radius: 4px;
+      font-size: 14px;
+      border: 1px solid var(--line);
+    }
+    .actions .ghost { color: var(--teal); border-color: #9bdcd4; }
+    .actions .soft { color: var(--teal); background: var(--teal-soft); border-color: #9bdcd4; }
+    .actions .primary { color: #fff; background: var(--teal); border-color: var(--teal); }
+
+    .zoom {
+      position: absolute;
+      right: 20px;
+      bottom: 14px;
+      font-size: 12px;
+      color: #4b5563;
+      background: #eef1f4;
+      border-radius: 4px;
+      padding: 4px 12px;
+      display: flex;
+      gap: 14px;
+      z-index: 3;
+    }
+
+    /* AI 助手 */
+    .assistant {
+      background: #fff;
+      border-left: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      padding: 14px 18px;
+      gap: 14px;
+      font-size: 13px;
+      min-height: 0;
+    }
+    .assistant__head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      color: #5b6670;
+    }
+    .assistant__head strong { font-size: 17px; color: var(--text); margin-right: auto; }
+    .chip {
+      align-self: flex-start;
+      margin-left: 30px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 7px 12px;
+      background: #fff;
+    }
+    .bubble-me {
+      align-self: flex-end;
+      background: #e9f4fb;
+      border-radius: 6px;
+      padding: 7px 12px;
+    }
+    .bot {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .bot__avatar {
+      width: 28px; height: 28px; border-radius: 8px; background: #2fbf8f; flex-shrink: 0;
+      position: relative;
+    }
+    .bot__avatar::after {
+      content: ""; position: absolute; left: 6px; top: 9px; width: 16px; height: 8px; border-radius: 3px;
+      background: #133; box-shadow: inset 3px 0 0 #6ff, inset -3px 0 0 #6ff;
+    }
+    .bot__msg {
+      background: #f5f7f9;
+      border-radius: 6px;
+      padding: 8px 12px;
+      line-height: 1.7;
+    }
+    .file-chip {
+      align-self: flex-end;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 8px 12px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .file-chip i { width: 18px; height: 22px; background: #3b82f6; border-radius: 2px; }
+    .paper-card {
+      margin-left: 38px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.9;
+    }
+    .paper-card b { display: block; font-size: 15px; color: var(--text); }
+    .assistant__foot { margin-top: auto; text-align: center; font-size: 11px; color: #b0b8c0; }
+  </style>
+</head>
+<body>
+  <a class="back-link" href="../index.html">← 返回列表</a>
+  <div class="meta">作业编辑 · 填空题的备选答案和批改方式紧跟在对应答案下方</div>
+
+  <div class="viewport">
+    <div class="screen" id="screen">
+      <div class="brandbar">
+        <span class="logo">leke<b>.cn</b></span>
+        <span>| 让教育简单又有效</span>
+        <div class="brandbar__right">
+          <span>🔔 消息<span class="badge">99</span></span>
+          <span>zfy</span>
+        </div>
+      </div>
+
+      <nav class="navbar">
+        <div class="navbar__title">☰ 作业</div>
+        <a class="is-active" href="#">作业管理</a>
+        <a href="#">口语中心</a>
+      </nav>
+
+      <div class="main">
+        <div class="workspace">
+          <div class="toolbar">
+            <span>↶</span><span>↷</span><span><b>B</b> ▾</span><span><u>U</u> ▾</span><span>☰ ▾</span>
+            <span class="swatch"></span><span>␣</span><span>√x</span>
+            <div class="toolbar__right">
+              <span class="tbtn">AI批量补充</span>
+              <span class="tbtn">试卷结构<em class="new">NEW</em></span>
+              <span class="tbtn">导出</span>
+            </div>
+          </div>
+          <div class="warn"><i>!</i>请老师审核已生成的内容，带AI标识的内容由AI生成，请您注意甄别。<span class="x">✕</span></div>
+
+          <div class="content">
+            <aside class="preview">
+              <div class="preview__head">原图预览 <small>(13 张)</small><span class="upload">↥ 继续上传</span><span>☰</span></div>
+              <div class="preview__page">
+                <h4>广东省阳江一中高二（上）大练习数学试卷（六）</h4>
+                <div>一、单选题</div>
+                <div>1．若 α，β∈[−π/2，π/2]，且 αsinα − βsinβ &gt; 0，则下面结论正确的是（　）</div>
+                <div class="row"><span>A．α&gt;β</span><span>B．α+β&gt;0</span><span>C．α&lt;β</span><span>D．α²&gt;β²</span></div>
+                <div>2．函数 f(x) = 1/(eˣ−2x−1)（其中 e 为自然对数的底数）的大致图象为（　）</div>
+                <div class="graph"><span></span><span></span><span></span><span></span></div>
+                <div>3．在平面直角坐标系中，经过点 P(2√2，−√2)，渐近线方程为 y=±√2x（　）</div>
+                <div class="row"><span>A．x²/4−y²/2=1</span><span>B．x²/7−y²/14=1</span><span>C．x²/3−y²/6=1</span><span>D．y²/14−x²/7=1</span></div>
+                <div>4．若函数 f(x) = −mx + eˣ⁻² 恰有两个不同的零点，则实数 m 的取值范围为（　）</div>
+                <div class="row"><span>A．(1，e)</span><span>B．(1/e，1)</span><span>C．(1/e，+∞)</span><span>D．(e，+∞)</span></div>
+                <div>5．双曲线 C：x²/a² − y²/b² = 1（a&gt;0，b&gt;0）的左、右焦点分别为 F₁、F₂，P 为双曲线 C 的右支上一点．以 O 为圆心 a 为半径的圆与 PF₁ 相切于点 M，且 PM=F₁M，则该双曲线的渐近线为（　）</div>
+                <div class="row"><span>A．y=±2x</span><span>B．y=±x</span><span>C．y=±√3x</span><span>D．y=±3x</span></div>
+                <div>6．已知椭圆 x²/a² + y²/b² = 1（a&gt;b&gt;0）的左、右焦点分别为 F₁、F₂，点 A 是椭圆短轴的一个顶点，且 cos∠F₁AF₂ = 3/4，则椭圆的离心率 e =（　）</div>
+                <div class="row"><span>A．1/2</span><span>B．√2/2</span><span>C．1/4</span><span>D．√2/4</span></div>
+                <div>7．设 F₁，F₂ 是双曲线 x²/a² − y²/b² = 1 的左、右焦点，若双曲线右支上存在一点 P，使（OP + OF₂）·F₂P = 0，且 |PF₁| = √3|PF₂|，则双曲线的离心率为（　）</div>
+                <div class="row"><span>A．√2</span><span>B．3</span><span>C．√3+1</span><span>D．2√3</span></div>
+                <div>8．已知 f(x) = 2ax³ − 3ax² + 1 在 [−2，2] 上的最大值为 3，则实数 a 的取值范围为（　）</div>
+              </div>
+            </aside>
+
+            <section class="editor">
+              <span class="saved">◷ 最近保存 10:13</span>
+              <h1 class="paper-title">广东省阳江一中高二（上）大练习数学试卷（六）</h1>
+              <div class="section-title">一、第一大题<small>（2 题）</small></div>
+
+              <div class="q">
+                <div class="q__stem"><b>1.</b>若曲线 <i>y</i> = e<sup>−<i>x</i></sup> 上点 <i>P</i> 到直线 <i>x</i> + <i>y</i> + 1 = 0 的最短距离是<span class="blank"></span>．</div>
+
+                <div class="q__row">
+                  <span class="q__label">【答案】</span>
+                  <span class="q__value">
+                    <span class="ans-group"><span class="ans-no">(1)</span><span class="q__value--answer">√2</span></span>
+                  </span>
+                  <span class="ai-btn">◎ AI解析</span>
+                </div>
+
+                <div class="q__row">
+                  <span class="q__label">【备选答案】</span>
+                  <span class="q__value">
+                    <span class="ans-group"><span class="ans-no">(1)</span><span class="alt-list"><span class="q__value--answer alt-val" contenteditable="plaintext-only">1.414</span><i class="alt-sep" aria-hidden="true">/</i><span class="q__value--answer alt-val" contenteditable="plaintext-only">根号2</span></span></span>
+                  </span>
+                  <span></span>
+                </div>
+
+                <div class="q__row">
+                  <span class="q__label">【批改方式】</span>
+                  <span class="q__value grade-field">
+                    <div class="grade-select" data-value="ordered">
+                      <button type="button" class="grade-select__btn" aria-haspopup="listbox" aria-expanded="false">
+                        <span>系统批改（有序）</span>
+                      </button>
+                      <div class="grade-select__menu" role="listbox">
+                        <button type="button" role="option" data-value="ordered" aria-selected="true">系统批改（有序）</button>
+                        <button type="button" role="option" class="grade-option" data-value="unordered">系统批改（无序）<i class="help grade-option__help">?<span class="grade-option__tip" aria-hidden="true">勾选后，本题各空答案不区分顺序。例如：答案为<b class="br">[</b>光照、水分<b class="br">]</b>，填<b class="br">[</b>水分、光照<b class="br">]</b>也正确</span></i></button>
+                        <button type="button" role="option" data-value="manual">手动批改</button>
+                      </div>
+                    </div>
+                  </span>
+                  <span></span>
+                </div>
+
+                <div class="q__row">
+                  <span class="q__label">【解析】</span>
+                  <div class="q__value analysis">
+                    解：<i>y</i> = e<sup>−<i>x</i></sup> 的导数为 <i>y</i>′ = −e<sup>−<i>x</i></sup>，<br />
+                    设在 <i>P</i>(<i>m</i>, <i>n</i>) 处的切线平行于直线 <i>x</i> + <i>y</i> + 1 = 0，<br />
+                    即有 −e<sup>−<i>m</i></sup> = −1 得 <i>m</i> = 0，<i>n</i> = 1，<br />
+                    即有切点为 <i>P</i>(0, 1)，<br />
+                    可得最短距离为点 <i>P</i>(0, 1) 到直线 <i>x</i> + <i>y</i> + 1 = 0 的距离 <i>d</i> = <span class="frac"><span>2</span><span>√2</span></span> = √2，<br />
+                    故答案为：√2．
+                  </div>
+                  <span></span>
+                </div>
+
+                <div class="q__row">
+                  <span class="q__label">【知识点】</span>
+                  <span class="q__value"><span class="icon-box">+</span></span>
+                  <span class="ai-btn">◎ AI生成</span>
+                </div>
+
+                <div class="q__row">
+                  <span class="q__label">【难度】</span>
+                  <span class="q__value"><span class="icon-box">⌄</span></span>
+                  <span class="ai-btn">◎ AI生成</span>
+                </div>
+
+                <div class="add-q"><i>+</i>添加题目</div>
+              </div>
+
+              <div class="q">
+                <div class="q__stem">
+                  <b>2.</b>（8分）设数列 {<i>a</i><sub><i>n</i></sub>} 的前 <i>n</i> 项和为 <i>S</i><sub><i>n</i></sub>，已知 <i>a</i><sub>1</sub> = 1，<i>S</i><sub><i>n</i>+1</sub> − 2<i>S</i><sub><i>n</i></sub> = 1（<i>n</i> ∈ N*）
+                  <div class="q__sub">(1)（2分）数列 {<i>a</i><sub><i>n</i></sub>} 的<span class="blank"></span>等比数列<span class="blank"></span></div>
+                  <div class="q__sub">(2)（4分）若数列 {<i>b</i><sub><i>n</i></sub>} 满足：<i>b</i><sub>1</sub> = 1，<i>b</i><sub><i>n</i>+1</sub> = <span class="frac"><span><i>b</i><sub><i>n</i></sub></span><span>2</span></span> + <span class="frac"><span>1</span><span><i>a</i><sub><i>n</i>+1</sub></span></span>。<br />①求数列 {<i>b</i><sub><i>n</i></sub>} 的通项公式；</div>
+                  <div class="q__sub">(3)（2分）在 △<i>ABC</i> 中，<i>a</i> = √3，<i>A</i> = 60°，求 3<i>b</i> + 2<i>c</i> 的最大值<span class="blank"></span>和最小值<span class="blank"></span>．</div>
+                </div>
+
+                <div class="q__row">
+                  <span class="q__label">【答案-1】</span>
+                  <span class="q__value">
+                    <span class="ans-group"><span class="ans-no">(1)</span><span class="q__value--answer"><i>S</i><sub><i>n</i>+1</sub> − 2<i>S</i><sub><i>n</i></sub> = 1</span></span>
+                    <span class="ans-group"><span class="ans-no">(2)</span><span class="q__value--answer"><i>S</i><sub><i>n</i></sub> − 2<i>S</i><sub><i>n</i>−1</sub> = 1</span></span>
+                  </span>
+                  <span class="ai-btn">◎ AI解析</span>
+                </div>
+                <div class="q__row">
+                  <span class="q__label">【备选答案-1】</span>
+                  <span class="q__value">
+                    <span class="ans-group"><span class="ans-no">(1)</span><span class="alt-list"><span class="q__value--answer alt-val" contenteditable="plaintext-only">Sₙ₊₁ = 2Sₙ + 1</span></span></span>
+                    <span class="ans-group"><span class="ans-no">(2)</span><span class="alt-list"><span class="q__value--answer alt-val" contenteditable="plaintext-only">Sₙ = 2Sₙ₋₁ + 1</span></span></span>
+                  </span>
+                  <span></span>
+                </div>
+                <div class="q__row">
+                  <span class="q__label">【批改方式-1】</span>
+                  <span class="q__value grade-field">
+                    <div class="grade-select" data-value="ordered">
+                      <button type="button" class="grade-select__btn" aria-haspopup="listbox" aria-expanded="false">
+                        <span>系统批改（有序）</span>
+                      </button>
+                      <div class="grade-select__menu" role="listbox">
+                        <button type="button" role="option" data-value="ordered" aria-selected="true">系统批改（有序）</button>
+                        <button type="button" role="option" class="grade-option" data-value="unordered">系统批改（无序）<i class="help grade-option__help">?<span class="grade-option__tip" aria-hidden="true">勾选后，本题各空答案不区分顺序。例如：答案为<b class="br">[</b>光照、水分<b class="br">]</b>，填<b class="br">[</b>水分、光照<b class="br">]</b>也正确</span></i></button>
+                        <button type="button" role="option" data-value="manual">手动批改</button>
+                      </div>
+                    </div>
+                  </span>
+                  <span></span>
+                </div>
+
+                <div class="q__row">
+                  <span class="q__label">【答案-2】</span>
+                  <span class="q__value">① <i>b</i><sub><i>n</i></sub> = <span class="frac"><span><i>n</i></span><span>2<sup><i>n</i>−1</sup></span></span>；②存在，<i>n</i> = 2</span>
+                  <span class="ai-btn">◎ AI解析</span>
+                </div>
+
+                <div class="q__row">
+                  <span class="q__label">【答案-3】</span>
+                  <span class="q__value">
+                    <span class="ans-group"><span class="ans-no">(1)</span><span class="q__value--answer"><span class="frac"><span>5</span><span>6</span></span></span></span>
+                    <span class="ans-group"><span class="ans-no">(2)</span><span class="q__value--answer"><span class="frac"><span>2</span><span>3</span></span></span></span>
+                  </span>
+                  <span class="ai-btn">◎ AI解析</span>
+                </div>
+                <div class="q__row">
+                  <span class="q__label">【备选答案-3】</span>
+                  <span class="q__value">
+                    <span class="ans-group"><span class="ans-no">(1)</span><span class="alt-list"><span class="q__value--answer alt-val" contenteditable="plaintext-only">5÷6</span></span></span>
+                    <span class="ans-group"><span class="ans-no">(2)</span><span class="alt-list"><span class="q__value--answer alt-val" contenteditable="plaintext-only">2÷3</span></span></span>
+                  </span>
+                  <span></span>
+                </div>
+                <div class="q__row">
+                  <span class="q__label">【批改方式-3】</span>
+                  <span class="q__value grade-field">
+                    <div class="grade-select" data-value="ordered">
+                      <button type="button" class="grade-select__btn" aria-haspopup="listbox" aria-expanded="false">
+                        <span>系统批改（有序）</span>
+                      </button>
+                      <div class="grade-select__menu" role="listbox">
+                        <button type="button" role="option" data-value="ordered" aria-selected="true">系统批改（有序）</button>
+                        <button type="button" role="option" class="grade-option" data-value="unordered">系统批改（无序）<i class="help grade-option__help">?<span class="grade-option__tip" aria-hidden="true">勾选后，本题各空答案不区分顺序。例如：答案为<b class="br">[</b>光照、水分<b class="br">]</b>，填<b class="br">[</b>水分、光照<b class="br">]</b>也正确</span></i></button>
+                        <button type="button" role="option" data-value="manual">手动批改</button>
+                      </div>
+                    </div>
+                  </span>
+                  <span></span>
+                </div>
+
+                <div class="q__row">
+                  <span class="q__label">【解析-1】</span>
+                  <div class="q__value analysis">
+                    证明：由 <i>S</i><sub><i>n</i>+1</sub> − 2<i>S</i><sub><i>n</i></sub> = 1，可得当 <i>n</i> ≥ 2 时，<i>S</i><sub><i>n</i></sub> − 2<i>S</i><sub><i>n</i>−1</sub> = 1。<br />
+                    两式相减得：<i>a</i><sub><i>n</i>+1</sub> − 2<i>a</i><sub><i>n</i></sub> = 0，即 <i>a</i><sub><i>n</i>+1</sub> = 2<i>a</i><sub><i>n</i></sub>。<br />
+                    当 <i>n</i> = 1 时，<i>S</i><sub>2</sub> − 2<i>S</i><sub>1</sub> = 1，即 <i>a</i><sub>1</sub> + <i>a</i><sub>2</sub> − 2<i>a</i><sub>1</sub> = 1，又 <i>a</i><sub>1</sub> = 1，解得 <i>a</i><sub>2</sub> = 2，满足 <i>a</i><sub>2</sub> = 2<i>a</i><sub>1</sub>。<br />
+                    所以 <span class="frac"><span><i>a</i><sub><i>n</i>+1</sub></span><span><i>a</i><sub><i>n</i></sub></span></span> = 2（<i>n</i> ∈ N*），故数列 {<i>a</i><sub><i>n</i></sub>} 是首项为 1，公比为 2 的等比数列。
+                  </div>
+                  <span></span>
+                </div>
+                <div class="q__row">
+                  <span class="q__label">【解析-2】</span>
+                  <div class="q__value analysis">
+                    ①由 (1) 知 <i>a</i><sub><i>n</i></sub> = 2<sup><i>n</i>−1</sup>，则 <i>b</i><sub><i>n</i>+1</sub> = <span class="frac"><span><i>b</i><sub><i>n</i></sub></span><span>2</span></span> + <span class="frac"><span>1</span><span>2<sup><i>n</i></sup></span></span>，<br />
+                    两边同乘 2<sup><i>n</i></sup> 得：2<sup><i>n</i></sup><i>b</i><sub><i>n</i>+1</sub> = 2<sup><i>n</i>−1</sup><i>b</i><sub><i>n</i></sub> + 1，<br />
+                    即数列 {2<sup><i>n</i>−1</sup><i>b</i><sub><i>n</i></sub>} 是首项为 2<sup>0</sup><i>b</i><sub>1</sub> = 1，公差为 1 的等差数列，<br />
+                    所以 2<sup><i>n</i>−1</sup><i>b</i><sub><i>n</i></sub> = 1 + (<i>n</i> − 1) × 1 = <i>n</i>，故 <i>b</i><sub><i>n</i></sub> = <span class="frac"><span><i>n</i></span><span>2<sup><i>n</i>−1</sup></span></span>。
+                  </div>
+                  <span></span>
+                </div>
+                <div class="q__row">
+                  <span class="q__label">【解析-3】</span>
+                  <span class="q__value q__placeholder">如有解析请在此输入</span>
+                  <span></span>
+                </div>
+
+                <div class="q__row">
+                  <span class="q__label">【知识点】</span>
+                  <span class="q__value"><span class="icon-box">+</span></span>
+                  <span class="ai-btn">◎ AI生成</span>
+                </div>
+                <div class="q__row">
+                  <span class="q__label">【难度】</span>
+                  <span class="q__value"><span class="icon-box">⌄</span></span>
+                  <span class="ai-btn">◎ AI生成</span>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <div class="actions">
+            <span>取 消</span>
+            <span class="ghost">返回录题</span>
+            <span class="soft">保存至资源库</span>
+            <span class="primary">保存并添加至作业</span>
+          </div>
+          <div class="zoom"><span>⊖</span><span>100.0%</span><span>⊕</span></div>
+        </div>
+
+        <aside class="assistant">
+          <div class="assistant__head"><strong>AI小东</strong><span>◷ 历史对话</span><span>⊕ 新对话</span><span>✕</span></div>
+          <span class="chip">帮我布置试卷作业</span>
+          <span class="chip">帮我识别作业资料</span>
+          <span class="chip">帮我布置听力作业</span>
+          <span class="bubble-me">帮我识别作业资料</span>
+          <div class="bot"><span class="bot__avatar"></span><div class="bot__msg">好的，请上传识别资料。支持的文件格式：PNG/JPG/JPEG、DOC/DOCX、PDF。</div></div>
+          <span class="bubble-me">帮我识别以下资料</span>
+          <div class="file-chip"><i></i>【题目+答案+解析…</div>
+          <div class="bot"><span class="bot__avatar"></span><div class="bot__msg">好的，接下来我将为您识别文档资料，并为您转换成在线试卷</div></div>
+          <div class="paper-card">◷ 创建时间：12月10日<b>2026-12-10 小学数学试卷</b></div>
+          <div class="assistant__foot">内容由AI生成，请注意甄别</div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const gradeSelects = [...document.querySelectorAll('.grade-select')];
+
+    function closeGradeSelects(except) {
+      gradeSelects.forEach((el) => {
+        if (el === except) return;
+        el.classList.remove('is-open');
+        el.querySelector('.grade-select__btn').setAttribute('aria-expanded', 'false');
+      });
+    }
+
+    gradeSelects.forEach((el) => {
+      const btn = el.querySelector('.grade-select__btn');
+      const label = btn.querySelector('span');
+      const options = [...el.querySelectorAll('[role="option"]')];
+
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = !el.classList.contains('is-open');
+        closeGradeSelects();
+        el.classList.toggle('is-open', willOpen);
+        btn.setAttribute('aria-expanded', String(willOpen));
+      });
+
+      options.forEach((opt) => {
+        opt.querySelector('.grade-option__help')?.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+        });
+        opt.addEventListener('click', (e) => {
+          e.stopPropagation();
+          el.dataset.value = opt.dataset.value;
+          label.textContent = opt.childNodes[0].textContent.trim();
+          options.forEach((item) => item.setAttribute('aria-selected', String(item === opt)));
+          el.classList.remove('is-open');
+          btn.setAttribute('aria-expanded', 'false');
+        });
+      });
+    });
+
+    document.addEventListener('click', () => closeGradeSelects());
+
+    const screen = document.getElementById('screen');
+    function fit() {
+      const s = Math.min((window.innerWidth - 32) / 1600, (window.innerHeight - 88) / 920, 1);
+      screen.style.transform = `scale(${s})`;
+    }
+    fit();
+    window.addEventListener('resize', fit);
+  </script>
+</body>
+</html>

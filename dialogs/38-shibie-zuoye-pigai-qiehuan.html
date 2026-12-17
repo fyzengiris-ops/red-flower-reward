@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>识别作业资料 · 填空题批改方式切换</title>
+  <style>
+    :root {
+      --teal: #17b3a3;
+      --teal-deep: #0f9c8e;
+      --teal-soft: #e8f8f6;
+      --text: #1f2933;
+      --muted: #8a949e;
+      --line: #e6eaee;
+      --bg: #f4f6f8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      background: #5b6066;
+      font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+    }
+
+    .back-link, .meta {
+      position: fixed;
+      z-index: 20;
+      color: #fff;
+      font-size: 12px;
+      background: rgba(0,0,0,.55);
+      padding: 8px 12px;
+      border-radius: 16px;
+      text-decoration: none;
+    }
+    .back-link { top: 12px; left: 12px; }
+    .meta { top: 12px; right: 12px; color: rgba(255,255,255,.85); }
+
+    .scheme-bar {
+      position: fixed;
+      z-index: 20;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 16px;
+      background: rgba(0,0,0,.55);
+    }
+    .scheme-bar button {
+      height: 26px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 13px;
+      background: transparent;
+      color: rgba(255,255,255,.75);
+      font-size: 12px;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .scheme-bar button.is-on {
+      background: #fff;
+      color: #1f2933;
+      font-weight: 600;
+    }
+
+    .viewport {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 52px 16px 24px;
+    }
+
+    .dialog {
+      width: 1440px;
+      height: 840px;
+      position: relative;
+      transform-origin: center center;
+      background: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 30px 80px rgba(0,0,0,.35);
+    }
+
+    .dialog__head {
+      height: 46px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      background: linear-gradient(90deg, #e3f7f4, #f1fbfa);
+      font-size: 15px;
+      color: #33414d;
+    }
+
+    .close {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--teal);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      line-height: 1;
+    }
+
+    .steps {
+      height: 64px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step__icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid var(--teal);
+      color: var(--teal);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .step.is-current .step__icon {
+      background: var(--teal);
+      color: #fff;
+    }
+
+    .step__title { font-size: 15px; font-weight: 700; }
+    .step__desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .step.is-current .step__title { color: var(--teal); }
+
+    .step__line {
+      width: 110px;
+      height: 2px;
+      background: #bfe9e3;
+      margin: 0 22px;
+    }
+
+    .body {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 680px 1fr;
+      background: var(--bg);
+      position: relative;
+    }
+
+    /* 左侧：原卷预览 */
+    .paper {
+      margin: 12px 0 12px 12px;
+      background: #fff;
+      border: 1px solid var(--line);
+      overflow: hidden;
+      position: relative;
+      padding: 18px 40px;
+      font-family: "SimSun", "Songti SC", serif;
+      font-size: 14px;
+      line-height: 2.1;
+    }
+
+    .paper__page {
+      position: absolute;
+      left: 0;
+      top: 0;
+      background: #4b5563;
+      color: #fff;
+      font-size: 11px;
+      padding: 2px 8px;
+      font-family: "Microsoft YaHei", sans-serif;
+    }
+
+    .paper h2 {
+      text-align: center;
+      font-size: 20px;
+      margin: 26px 0 4px;
+    }
+
+    .paper__select {
+      position: absolute;
+      right: 14px;
+      top: 14px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-family: "Microsoft YaHei", sans-serif;
+      box-shadow: 0 2px 6px rgba(0,0,0,.08);
+      display: flex;
+      gap: 18px;
+    }
+
+    .opts {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding-left: 14px;
+    }
+
+    .opts--2 { grid-template-columns: repeat(2, 1fr); }
+
+    .continue {
+      position: absolute;
+      left: 668px;
+      top: 50%;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #5ccfc2;
+      color: #fff;
+      font-size: 11px;
+      line-height: 1.2;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      border: 3px solid #fff;
+      box-shadow: 0 4px 10px rgba(23,179,163,.3);
+      z-index: 2;
+    }
+
+    /* 右侧：识别结果 */
+    .result {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      padding: 12px 14px 0 26px;
+      position: relative;
+    }
+
+    .result__bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .mode-tabs {
+      display: flex;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .mode-tabs span {
+      padding: 5px 12px;
+      font-size: 13px;
+      color: #5b6670;
+    }
+    .mode-tabs .is-active {
+      color: var(--teal);
+      background: var(--teal-soft);
+    }
+
+    .tip-ai {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tip-ai i {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #f5a623;
+      display: inline-block;
+    }
+
+    .btn-primary {
+      margin-left: auto;
+      background: var(--teal);
+      color: #fff;
+      font-size: 14px;
+      padding: 7px 18px;
+      border-radius: 4px;
+    }
+
+    .notice {
+      background: var(--teal-soft);
+      border-radius: 4px;
+      padding: 9px 14px;
+      font-size: 13px;
+      color: #33414d;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .notice i {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--teal);
+      color: #fff;
+      font-style: normal;
+      font-size: 10px;
+      display: grid;
+      place-items: center;
+    }
+
+    .q-list {
+      flex: 1;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-bottom: 14px;
+    }
+
+    .q-card {
+      background: #fff;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+    }
+
+    .q-card__head {
+      height: 50px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 14px;
+      background: #f7f9fa;
+      border-bottom: 1px solid var(--line);
+      border-radius: 6px 6px 0 0;
+    }
+
+    .q-no {
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .q-no b { margin: 0 6px; }
+
+    .q-type {
+      height: 28px;
+      padding: 0 10px;
+      border: 1px solid #9bdcd4;
+      border-radius: 4px;
+      background: #fff;
+      color: var(--teal);
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .q-type::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-right: 1.5px solid #7c8a96;
+      border-bottom: 1.5px solid #7c8a96;
+      transform: rotate(45deg) translateY(-2px);
+    }
+
+    /* 批改方式：固定宽度下拉，三个选项 */
+    .grade-tools {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .grade-tools .help__tip {
+      left: auto;
+      right: -4px;
+      transform: none;
+    }
+    .grade-tools .help__tip::before {
+      left: auto;
+      right: 8px;
+      transform: rotate(45deg);
+    }
+
+    body.is-scheme-a .grade-select,
+    body.is-scheme-c .grade-select { display: none; }
+    body.is-scheme-c .grade-tools { margin-left: 0; }
+    body.is-scheme-b .grade-switch,
+    body.is-scheme-b .unordered { display: none; }
+
+    .grade-switch {
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      height: 28px;
+      padding: 2px;
+      border-radius: 999px;
+      background: #e9eef1;
+      cursor: pointer;
+      user-select: none;
+      font-size: 12px;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,.06);
+      flex-shrink: 0;
+    }
+    .grade-switch__thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: calc(50% - 2px);
+      height: 24px;
+      border-radius: 999px;
+      background: var(--teal);
+      box-shadow: 0 2px 6px rgba(23,179,163,.35);
+      transition: transform .22s ease;
+      transform: translateX(100%);
+    }
+    .grade-switch.is-manual .grade-switch__thumb { transform: none; }
+    .grade-switch span {
+      position: relative;
+      z-index: 1;
+      padding: 0 12px;
+      display: grid;
+      place-items: center;
+      color: #6b7782;
+      white-space: nowrap;
+      transition: color .22s ease;
+    }
+    .grade-switch.is-manual span:first-of-type,
+    .grade-switch:not(.is-manual) span:last-of-type {
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .unordered {
+      display: inline-flex;
+      visibility: hidden;
+      pointer-events: none;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: #4b5563;
+      user-select: none;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .grade-switch:not(.is-manual) ~ .unordered {
+      visibility: visible;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .grade-select { position: relative; width: 136px; }
+    .grade-select__btn {
+      width: 100%;
+      height: 28px;
+      padding: 0 8px;
+      border: 1px solid #9bdcd4;
+      border-radius: 4px;
+      background: #fff;
+      color: var(--teal);
+      font-size: 12px;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .grade-select__btn span { white-space: nowrap; }
+    .grade-select__btn::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-right: 1.5px solid #7c8a96;
+      border-bottom: 1.5px solid #7c8a96;
+      transform: rotate(45deg) translateY(-2px);
+      flex-shrink: 0;
+    }
+    .grade-select.is-open .grade-select__btn::after {
+      transform: rotate(225deg) translate(-1px, -1px);
+    }
+    .grade-select__menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 4px);
+      right: 0;
+      width: 100%;
+      padding: 4px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      box-shadow: 0 8px 20px rgba(0,0,0,.12);
+      z-index: 30;
+    }
+    .grade-select.is-open .grade-select__menu { display: block; }
+    .grade-select__menu button {
+      width: 100%;
+      height: 30px;
+      padding: 0 8px;
+      border: 0;
+      border-radius: 3px;
+      background: transparent;
+      color: #33414d;
+      font-size: 12px;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .grade-select__menu button:hover { background: #f4f7f8; }
+    .grade-option { position: relative; }
+    .grade-option__tip {
+      display: none;
+      position: absolute;
+      right: calc(100% + 10px);
+      top: 50%;
+      transform: translateY(-50%);
+      width: 260px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      background: #1f2933;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 1.7;
+      text-align: left;
+      white-space: normal;
+      z-index: 40;
+      box-shadow: 0 6px 18px rgba(0,0,0,.2);
+      pointer-events: none;
+    }
+    .grade-option__tip::before {
+      content: "";
+      position: absolute;
+      right: -5px;
+      top: 50%;
+      width: 10px;
+      height: 10px;
+      background: #1f2933;
+      transform: translateY(-50%) rotate(45deg);
+    }
+    .grade-option__help:hover .grade-option__tip { display: block; }
+    .grade-select__menu button[aria-selected="true"] .grade-option__help {
+      color: #8a949e;
+      font-weight: 400;
+    }
+    .grade-option__tip .br { font-weight: 400; margin: 0 3px; }
+    .grade-select__menu button[aria-selected="true"] {
+      background: var(--teal-soft);
+      color: var(--teal-deep);
+      font-weight: 600;
+    }
+    @keyframes fade-in { from { opacity: 0; transform: translateX(-4px); } to { opacity: 1; transform: none; } }
+
+    .unordered input,
+    .alt-toggle input {
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border: 1px solid #c3ccd4;
+      border-radius: 3px;
+      background: #fff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      margin: 0;
+    }
+    .unordered input:checked,
+    .alt-toggle input:checked {
+      background: var(--teal);
+      border-color: var(--teal);
+    }
+    .unordered input:checked::after,
+    .alt-toggle input:checked::after {
+      content: "";
+      width: 4px;
+      height: 8px;
+      border-right: 2px solid #fff;
+      border-bottom: 2px solid #fff;
+      transform: rotate(45deg) translate(-1px, -1px);
+    }
+    .help {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid #b8c0c8;
+      color: #8a949e;
+      font-size: 10px;
+      font-style: normal;
+      display: grid;
+      place-items: center;
+      cursor: help;
+      position: relative;
+    }
+    .help__tip {
+      display: none;
+      position: absolute;
+      left: 50%;
+      top: 22px;
+      transform: translateX(-50%);
+      width: 260px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      background: #1f2933;
+      color: #fff;
+      font-size: 12px;
+      line-height: 1.7;
+      z-index: 10;
+      box-shadow: 0 6px 18px rgba(0,0,0,.2);
+    }
+    .help__tip::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: -5px;
+      width: 10px;
+      height: 10px;
+      background: #1f2933;
+      transform: translateX(-50%) rotate(45deg);
+    }
+    .help:hover .help__tip { display: block; }
+    .grade-option__help.help {
+      position: static;
+      flex-shrink: 0;
+    }
+    .help__tip .br { font-weight: 400; margin: 0 3px; }
+
+    /* 备选答案 */
+    .field__label--row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .alt-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #6b7782;
+      cursor: pointer;
+      user-select: none;
+    }
+    .alt-toggle input { width: 14px; height: 14px; }
+
+    .alt-field { display: none; }
+    .alt-scope.is-alt .alt-field { display: block; animation: fade-in .2s ease; }
+
+    .alt-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .alt-row {
+      border: 1px solid var(--line);
+      border-left: 3px solid #7fd3c9;
+      border-radius: 6px;
+      background: #fafcfc;
+      padding: 8px 12px 10px;
+    }
+    .alt-group__head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: #4b5563;
+      font-weight: 600;
+    }
+    .alt-group__head .alt-add { margin-left: 6px; height: 24px; font-weight: 400; }
+    .alt-chips:empty { display: none; }
+    .alt-group__count {
+      font-weight: 400;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .alt-group__count.is-full { color: var(--teal); font-weight: 600; }
+    .alt-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .alt-item {
+      position: relative;
+      display: inline-flex;
+      max-width: 100%;
+    }
+    .alt-item__del {
+      position: absolute;
+      right: -6px;
+      top: -6px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #b8c0c8;
+      color: #fff;
+      font-size: 10px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity .15s, background .15s;
+    }
+    /* 只在鼠标移到右上角时出现，热区比图标大一圈 */
+    .alt-item__del { z-index: 1; }
+    .alt-item__del::before {
+      content: "";
+      position: absolute;
+      inset: -8px;
+    }
+    .alt-item__del:hover { opacity: 1; background: #f05a5a; }
+    .alt-item__link {
+      position: absolute;
+      left: 4px;
+      top: -7px;
+      font-size: 12px;
+      line-height: 1;
+      font-style: normal;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .alt-add {
+      height: 28px;
+      padding: 0 10px;
+      border: 1px dashed #9bdcd4;
+      border-radius: 4px;
+      background: #fff;
+      color: var(--teal);
+      font-size: 12px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .alt-add:hover:not(:disabled) { background: var(--teal-soft); }
+    .alt-add:disabled {
+      border-color: var(--line);
+      color: #b8c0c8;
+      cursor: not-allowed;
+    }
+    /* 内容多长就展开多长：先变宽，到整行宽度后自动换行增高 */
+    .alt-input {
+      display: inline-block;
+      min-width: 130px;
+      max-width: 100%;
+      min-height: 28px;
+      padding: 4px 8px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: #fff;
+      font-size: 13px;
+      line-height: 18px;
+      outline: none;
+      white-space: pre-wrap;
+      word-break: break-word;
+      cursor: text;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .alt-input:empty::before {
+      content: attr(data-placeholder);
+      color: #b8c0c8;
+      pointer-events: none;
+    }
+    .alt-input:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 2px rgba(23,179,163,.15);
+    }
+    .alt-input.is-error {
+      border-color: #f05a5a;
+      box-shadow: 0 0 0 2px rgba(240,90,90,.15);
+    }
+    .alt-error {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #f05a5a;
+      min-height: 0;
+    }
+    .alt-error:empty { display: none; }
+
+    /* 确认弹窗 */
+    .confirm-mask {
+      position: absolute;
+      inset: 0;
+      background: rgba(15,23,32,.35);
+      display: none;
+      place-items: center;
+      z-index: 50;
+    }
+    .confirm-mask.is-open { display: grid; }
+    .confirm {
+      width: 380px;
+      background: #fff;
+      border-radius: 8px;
+      padding: 22px 24px 18px;
+      box-shadow: 0 16px 40px rgba(0,0,0,.2);
+    }
+    .confirm__title {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .confirm__title i {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #f5a623;
+      color: #fff;
+      font-style: normal;
+      font-size: 12px;
+      display: grid;
+      place-items: center;
+    }
+    .confirm__text {
+      font-size: 14px;
+      color: #4b5563;
+      line-height: 1.7;
+      padding-left: 26px;
+    }
+    .confirm__actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .confirm__actions button {
+      height: 32px;
+      padding: 0 18px;
+      border-radius: 4px;
+      font-size: 14px;
+      cursor: pointer;
+      font-family: inherit;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: #4b5563;
+    }
+    .confirm__actions .is-primary {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+    }
+
+    .q-tools {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: #9aa5af;
+      font-size: 14px;
+    }
+
+    .view-tabs {
+      display: flex;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      overflow: hidden;
+      font-size: 12px;
+    }
+    .view-tabs span { padding: 3px 9px; color: #5b6670; background: #fff; }
+    .view-tabs .is-active { color: var(--text); font-weight: 600; }
+
+    .q-card__body { padding: 12px 14px 14px; }
+
+    .sub { margin-top: 16px; }
+    .sub__head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .sub__no {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .sub__label {
+      font-size: 12px;
+      color: #8a949e;
+      white-space: nowrap;
+    }
+    .sub__actions {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+      color: #9aa5af;
+    }
+    .grade-slot { display: inline-flex; align-items: center; gap: 10px; }
+    .grade-slot:empty { display: none; }
+    .q-card__head .help__tip,
+    .sub__actions .help__tip {
+      left: auto;
+      right: -4px;
+      transform: none;
+    }
+    .q-card__head .help__tip::before,
+    .sub__actions .help__tip::before {
+      left: auto;
+      right: 8px;
+      transform: rotate(45deg);
+    }
+    .sub__icon {
+      width: 16px;
+      height: 16px;
+      display: grid;
+      place-items: center;
+    }
+    .sub__icon svg { display: block; }
+    .field__label.is-miss { color: #c28a2e; }
+    .field__box--blank { min-height: 40px; }
+
+    .field + .field { margin-top: 12px; }
+
+    .field__label {
+      font-size: 12px;
+      color: #5b6670;
+      margin-bottom: 6px;
+    }
+
+    .field__box {
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 9px 12px;
+      font-size: 14px;
+      line-height: 1.9;
+      font-family: "Cambria Math", "Times New Roman", "SimSun", serif;
+    }
+
+    .field__box--plain { border: none; padding: 0 2px; }
+
+    .blank {
+      display: inline-block;
+      min-width: 70px;
+      border-bottom: 1px solid #333;
+      text-align: center;
+      margin: 0 4px;
+    }
+    .circle {
+      display: inline-grid;
+      place-items: center;
+      width: 16px;
+      height: 16px;
+      border: 1px solid #555;
+      border-radius: 50%;
+      font-size: 10px;
+      font-family: "Microsoft YaHei", sans-serif;
+      vertical-align: 1px;
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      vertical-align: middle;
+      text-align: center;
+      font-size: 12px;
+      line-height: 1.2;
+    }
+    .frac > span:first-child { border-bottom: 1px solid currentColor; padding: 0 2px; }
+  </style>
+</head>
+<body class="is-scheme-a">
+  <a class="back-link" href="../index.html">← 返回列表</a>
+  <div class="scheme-bar">
+    <button type="button" class="is-on" data-scheme="a">方案 A · 开关</button>
+    <button type="button" data-scheme="b">方案 B · 下拉</button>
+    <button type="button" data-scheme="c">方案 C · 题型行</button>
+  </div>
+  <div class="meta">识别作业资料 · 填空题批改方式 · 页顶切换三种方案</div>
+
+  <div class="viewport">
+    <div class="dialog" id="dialog">
+      <div class="dialog__head">
+        <span>识别作业资料</span>
+        <span class="close">✕</span>
+      </div>
+
+      <div class="steps">
+        <div class="step">
+          <span class="step__icon">✓</span>
+          <div><div class="step__title">上传资料</div><div class="step__desc">管理本次识别的资料文件</div></div>
+        </div>
+        <span class="step__line"></span>
+        <div class="step">
+          <span class="step__icon">✓</span>
+          <div><div class="step__title">选择识别方式</div><div class="step__desc">根据资料内容选择识别方式</div></div>
+        </div>
+        <span class="step__line"></span>
+        <div class="step">
+          <span class="step__icon">✓</span>
+          <div><div class="step__title">选择识别内容</div><div class="step__desc">在左侧资料上框选要识别的完整题干内容</div></div>
+        </div>
+        <span class="step__line"></span>
+        <div class="step is-current">
+          <span class="step__icon">4</span>
+          <div><div class="step__title">校对识别结果</div><div class="step__desc">核对并补充识别出的题目内容</div></div>
+        </div>
+      </div>
+
+      <div class="body">
+        <section class="paper">
+          <span class="paper__page">第 1 页</span>
+          <div class="paper__select"><span>☐ 全选</span><span>已选中0题/已框选3题</span></div>
+          <h2>广东省阳江一中高二（上）大练习数学试卷</h2>
+          <div>一、单选题</div>
+          <div>1．若 α，β∈[−π/2，π/2]，且 αsinα − βsinβ &gt; 0，则下面结论正确的是（　　）</div>
+          <div class="opts"><span>A．α &gt; β</span><span>B．α + β &gt; 0</span><span>C．α &lt; β</span><span>D．α² &gt; β²</span></div>
+          <div>2．函数 f(x) = 1 / (eˣ − 2x − 1)（其中 e 为自然对数的底数）的大致图象为（　　）</div>
+          <div class="opts" style="height:84px"><span>A．⌒</span><span>B．⌒</span><span>C．⌒</span><span>D．⌒</span></div>
+          <div>3．在平面直角坐标系中，经过点 P(2√2，−√2)，渐近线方程为 y = ±√2x（　　）</div>
+          <div class="opts opts--2"><span>A．x²/4 − y²/2 = 1</span><span>B．x²/7 − y²/14 = 1</span><span>C．x²/3 − y²/6 = 1</span><span>D．y²/14 − x²/7 = 1</span></div>
+          <div>4．若函数 f(x) = −mx + eˣ⁻² 恰有两个不同的零点，则实数 m 的取值范围为（　　）</div>
+          <div class="opts"><span>A．(1，e)</span><span>B．(1/e，1)</span><span>C．(1/e，+∞)</span><span>D．(e，+∞)</span></div>
+          <div>5．双曲线 C：x²/a² − y²/b² = 1（a&gt;0，b&gt;0）的左、右焦点分别为 F₁、F₂，P 为双曲线 C 的右支上一点．以 O 为圆心 a 为半径的圆与 PF₁ 相切于点 M，且 PM = F₁M，则该双曲线的渐近线为（　　）</div>
+          <div class="opts"><span>A．y = ±2x</span><span>B．y = ±x</span><span>C．y = ±√3x</span><span>D．y = ±3x</span></div>
+        </section>
+
+        <div class="continue">继续<br />识别</div>
+
+        <section class="result">
+          <div class="result__bar">
+            <div class="mode-tabs"><span class="is-active">识别模式</span><span>图片模式</span></div>
+            <div class="tip-ai"><i></i>请注意甄别 AI 识别内容</div>
+            <div class="btn-primary">加入试卷</div>
+          </div>
+          <div class="notice"><i>!</i>全部题目已匹配答案和解析，可将题目加入试卷了~</div>
+
+          <div class="q-list">
+            <article class="q-card alt-scope" data-answers='["√2"]' data-alts='[[]]'>
+              <div class="q-card__head">
+                <span class="q-no">原卷第<b>11</b>题</span>
+                <span class="q-type">填空题</span>
+                <div class="grade-slot"></div>
+                <div class="q-tools">
+                  <div class="view-tabs"><span class="is-active">识别</span><span>图片</span></div>
+                  <span>↑</span><span>↓</span><span>🗑</span><span>···</span>
+                </div>
+              </div>
+              <div class="q-card__body">
+                <div class="field">
+                  <div class="field__label">题干 🔗</div>
+                  <div class="field__box">若曲线 <i>y</i> = e<sup>−<i>x</i></sup> 上点 <i>P</i> 到直线 <i>x</i> + <i>y</i> + 1 = 0 的最短距离是<span class="blank"><span class="circle">1</span></span>．</div>
+                </div>
+                <div class="field">
+                  <div class="field__label field__label--row">答案 🔗
+                    <div class="grade-tools">
+                      <label class="alt-toggle">
+                        <input type="checkbox" />添加备选答案
+                        <i class="help">?<span class="help__tip">勾选后，可为每个空设置多个正确答案，学生填写其中任意一个即判为正确，每空最多设置 5 个备选答案</span></i>
+                      </label>
+                      <div class="grade-select" data-value="ordered">
+                        <button type="button" class="grade-select__btn" aria-haspopup="listbox" aria-expanded="false">
+                          <span>系统批改（有序）</span>
+                        </button>
+                        <div class="grade-select__menu" role="listbox">
+                          <button type="button" role="option" data-value="ordered" aria-selected="true">系统批改（有序）</button>
+                          <button type="button" role="option" class="grade-option" data-value="unordered">系统批改（无序）<i class="help grade-option__help">?<span class="grade-option__tip" aria-hidden="true">勾选后，本题各空答案不区分顺序。例如：答案为<b class="br">[</b>光照、水分<b class="br">]</b>，填<b class="br">[</b>水分、光照<b class="br">]</b>也正确</span></i></button>
+                          <button type="button" role="option" data-value="manual">手动批改</button>
+                        </div>
+                      </div>
+                      <div class="grade-switch" role="switch" aria-checked="false" title="切换批改方式">
+                        <i class="grade-switch__thumb"></i>
+                        <span>手动批改</span>
+                        <span>系统批改</span>
+                      </div>
+                      <label class="unordered">
+                        <input type="checkbox" />无序批改
+                        <i class="help">?<span class="help__tip">勾选后，本题各空答案不区分顺序。例如：答案为<b class="br">[</b>光照、水分<b class="br">]</b>，填<b class="br">[</b>水分、光照<b class="br">]</b>也正确</span></i>
+                      </label>
+                    </div>
+                  </div>
+                  <div class="field__box field__box--plain"><span class="circle">1</span>　√2</div>
+                </div>
+                <div class="field alt-field">
+                  <div class="field__label">备选答案</div>
+                  <div class="alt-rows"></div>
+                </div>
+                <div class="field">
+                  <div class="field__label">解析 🔗</div>
+                  <div class="field__box">
+                    解：<i>y</i> = e<sup>−<i>x</i></sup> 的导数为 <i>y</i>′ = −e<sup>−<i>x</i></sup>，<br />
+                    设在 <i>P</i>(<i>m</i>, <i>n</i>) 处的切线平行于直线 <i>x</i> + <i>y</i> + 1 = 0，<br />
+                    即有 −e<sup>−<i>m</i></sup> = −1 得 <i>m</i> = 0，<i>n</i> = 1，<br />
+                    即有切点为 <i>P</i>(0, 1)，<br />
+                    可得最短距离为点 <i>P</i>(0, 1) 到直线 <i>x</i> + <i>y</i> + 1 = 0 的距离 <i>d</i> = <span class="frac"><span>2</span><span>√2</span></span> = √2，<br />
+                    故答案为：√2．
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="q-card">
+              <div class="q-card__head">
+                <span class="q-no">原卷第<b>17</b>题</span>
+                <span class="q-type">解答题</span>
+                <div class="q-tools">
+                  <div class="view-tabs"><span class="is-active">识别</span><span>图片</span></div>
+                  <span>↑</span><span>↓</span><span>🗑</span><span>···</span>
+                </div>
+              </div>
+              <div class="q-card__body">
+                <div class="field">
+                  <div class="field__label">题干 🔗</div>
+                  <div class="field__box">设数列 {<i>a</i><sub><i>n</i></sub>} 的前 <i>n</i> 项和为 <i>S</i><sub><i>n</i></sub>，已知 <i>a</i><sub>1</sub> = 1，<i>S</i><sub><i>n</i>+1</sub> − 2<i>S</i><sub><i>n</i></sub> = 1（<i>n</i> ∈ N*）</div>
+                </div>
+
+                <section class="sub alt-scope" data-answers='["S_{n+1}-2S_n=1","S_n-2S_{n-1}=1"]'>
+                  <div class="sub__head">
+                    <span class="sub__no">(1)</span>
+                    <span class="q-type">填空</span>
+                    <span class="sub__label">子题题干 🔗</span>
+                    <div class="sub__actions">
+                      <div class="grade-slot"></div>
+                      <span class="sub__icon" title="在当前子题上方或下方添加子题"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="5.2" y="1.8" width="8.2" height="9.4" rx="1.1" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M3.4 4.6H2.6a1 1 0 0 0-1 1v6.6a1 1 0 0 0 1 1H10" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span>
+                      <span class="sub__icon" title="删除"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.2 4.4h9.6M6.2 4.4V3.2h3.6v1.2M4.5 4.4l.55 8.2h6l.55-8.2" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    </div>
+                  </div>
+                  <div class="field__box">数列 {<i>a</i><sub><i>n</i></sub>} 的<span class="blank"><span class="circle">1</span></span>等比数列<span class="blank"><span class="circle">2</span></span></div>
+                  <div class="field">
+                    <div class="field__label field__label--row">子题答案 🔗
+                      <div class="grade-tools">
+                        <label class="alt-toggle">
+                          <input type="checkbox" />添加备选答案
+                          <i class="help">?<span class="help__tip">勾选后，可为每个空设置多个正确答案，学生填写其中任意一个即判为正确，每空最多设置 5 个备选答案</span></i>
+                        </label>
+                        <div class="grade-select" data-value="ordered">
+                          <button type="button" class="grade-select__btn" aria-haspopup="listbox" aria-expanded="false">
+                            <span>系统批改（有序）</span>
+                          </button>
+                          <div class="grade-select__menu" role="listbox">
+                            <button type="button" role="option" data-value="ordered" aria-selected="true">系统批改（有序）</button>
+                            <button type="button" role="option" class="grade-option" data-value="unordered">系统批改（无序）<i class="help grade-option__help">?<span class="grade-option__tip" aria-hidden="true">勾选后，本题各空答案不区分顺序。例如：答案为<b class="br">[</b>光照、水分<b class="br">]</b>，填<b class="br">[</b>水分、光照<b class="br">]</b>也正确</span></i></button>
+                            <button type="button" role="option" data-value="manual">手动批改</button>
+                          </div>
+                        </div>
+                        <div class="grade-switch" role="switch" aria-checked="false" title="切换批改方式">
+                          <i class="grade-switch__thumb"></i>
+                          <span>手动批改</span>
+                          <span>系统批改</span>
+                        </div>
+                        <label class="unordered">
+                          <input type="checkbox" />无序批改
+                          <i class="help">?<span class="help__tip">勾选后，本题各空答案不区分顺序。例如：答案为<b class="br">[</b>光照、水分<b class="br">]</b>，填<b class="br">[</b>水分、光照<b class="br">]</b>也正确</span></i>
+                        </label>
+                      </div>
+                    </div>
+                    <div class="field__box field__box--plain"><span class="circle">1</span>　<i>S</i><sub><i>n</i>+1</sub> − 2<i>S</i><sub><i>n</i></sub> = 1</div>
+                    <div class="field__box field__box--plain"><span class="circle">2</span>　<i>S</i><sub><i>n</i></sub> − 2<i>S</i><sub><i>n</i>−1</sub> = 1</div>
+                  </div>
+                  <div class="field alt-field">
+                    <div class="field__label">备选答案</div>
+                    <div class="alt-rows"></div>
+                  </div>
+                  <div class="field">
+                    <div class="field__label">子题解析 🔗</div>
+                    <div class="field__box">
+                      证明：由 <i>S</i><sub><i>n</i>+1</sub> − 2<i>S</i><sub><i>n</i></sub> = 1，可得当 <i>n</i> ≥ 2 时，<i>S</i><sub><i>n</i></sub> − 2<i>S</i><sub><i>n</i>−1</sub> = 1。<br />
+                      两式相减得：<i>a</i><sub><i>n</i>+1</sub> − 2<i>a</i><sub><i>n</i></sub> = 0，即 <i>a</i><sub><i>n</i>+1</sub> = 2<i>a</i><sub><i>n</i></sub>。<br />
+                      当 <i>n</i> = 1 时，<i>S</i><sub>2</sub> − 2<i>S</i><sub>1</sub> = 1，即 <i>a</i><sub>1</sub> + <i>a</i><sub>2</sub> − 2<i>a</i><sub>1</sub> = 1，又 <i>a</i><sub>1</sub> = 1，解得 <i>a</i><sub>2</sub> = 2，满足 <i>a</i><sub>2</sub> = 2<i>a</i><sub>1</sub>。<br />
+                      所以 <span class="frac"><span><i>a</i><sub><i>n</i>+1</sub></span><span><i>a</i><sub><i>n</i></sub></span></span> = 2（<i>n</i> ∈ N*），故数列 {<i>a</i><sub><i>n</i></sub>} 是首项为 1，公比为 2 的等比数列。
+                    </div>
+                  </div>
+                </section>
+
+                <section class="sub">
+                  <div class="sub__head">
+                    <span class="sub__no">(2)</span>
+                    <span class="q-type">问答</span>
+                    <span class="sub__label">子题题干 🔗</span>
+                    <div class="sub__actions">
+                      <span class="sub__icon" title="在当前子题上方或下方添加子题"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="5.2" y="1.8" width="8.2" height="9.4" rx="1.1" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M3.4 4.6H2.6a1 1 0 0 0-1 1v6.6a1 1 0 0 0 1 1H10" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span>
+                      <span class="sub__icon" title="删除"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.2 4.4h9.6M6.2 4.4V3.2h3.6v1.2M4.5 4.4l.55 8.2h6l.55-8.2" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    </div>
+                  </div>
+                  <div class="field__box">
+                    若数列 {<i>b</i><sub><i>n</i></sub>} 满足：<i>b</i><sub>1</sub> = 1，<i>b</i><sub><i>n</i>+1</sub> = <span class="frac"><span><i>b</i><sub><i>n</i></sub></span><span>2</span></span> + <span class="frac"><span>1</span><span><i>a</i><sub><i>n</i>+1</sub></span></span>。<br />
+                    ①求数列 {<i>b</i><sub><i>n</i></sub>} 的通项公式；
+                  </div>
+                  <div class="field">
+                    <div class="field__label">子题答案 🔗</div>
+                    <div class="field__box field__box--plain">① <i>b</i><sub><i>n</i></sub> = <span class="frac"><span><i>n</i></span><span>2<sup><i>n</i>−1</sup></span></span>；②存在，<i>n</i> = 2</div>
+                  </div>
+                  <div class="field">
+                    <div class="field__label">子题解析 🔗</div>
+                    <div class="field__box">
+                      ①由 (1) 知 <i>a</i><sub><i>n</i></sub> = 2<sup><i>n</i>−1</sup>，则 <i>b</i><sub><i>n</i>+1</sub> = <span class="frac"><span><i>b</i><sub><i>n</i></sub></span><span>2</span></span> + <span class="frac"><span>1</span><span>2<sup><i>n</i></sup></span></span>，<br />
+                      两边同乘 2<sup><i>n</i></sup> 得：2<sup><i>n</i></sup><i>b</i><sub><i>n</i>+1</sub> = 2<sup><i>n</i>−1</sup><i>b</i><sub><i>n</i></sub> + 1，<br />
+                      即数列 {2<sup><i>n</i>−1</sup><i>b</i><sub><i>n</i></sub>} 是首项为 2<sup>0</sup><i>b</i><sub>1</sub> = 1，公差为 1 的等差数列，<br />
+                      所以 2<sup><i>n</i>−1</sup><i>b</i><sub><i>n</i></sub> = 1 + (<i>n</i> − 1) × 1 = <i>n</i>，故 <i>b</i><sub><i>n</i></sub> = <span class="frac"><span><i>n</i></span><span>2<sup><i>n</i>−1</sup></span></span>。
+                    </div>
+                  </div>
+                </section>
+
+                <section class="sub alt-scope" data-answers='["","2/3"]'>
+                  <div class="sub__head">
+                    <span class="sub__no">(3)</span>
+                    <span class="q-type">填空</span>
+                    <span class="sub__label">子题题干 🔗</span>
+                    <div class="sub__actions">
+                      <div class="grade-slot"></div>
+                      <span class="sub__icon" title="在当前子题上方或下方添加子题"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="5.2" y="1.8" width="8.2" height="9.4" rx="1.1" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M3.4 4.6H2.6a1 1 0 0 0-1 1v6.6a1 1 0 0 0 1 1H10" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span>
+                      <span class="sub__icon" title="删除"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.2 4.4h9.6M6.2 4.4V3.2h3.6v1.2M4.5 4.4l.55 8.2h6l.55-8.2" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    </div>
+                  </div>
+                  <div class="field__box">在 △<i>ABC</i> 中，<i>a</i> = √3，<i>A</i> = 60°，求 3<i>b</i> + 2<i>c</i> 的最大值<span class="blank"><span class="circle">1</span></span>和最小值<span class="blank"><span class="circle">2</span></span>．</div>
+                  <div class="field">
+                    <div class="field__label field__label--row">子题答案 🔗
+                      <div class="grade-tools">
+                        <label class="alt-toggle">
+                          <input type="checkbox" />添加备选答案
+                          <i class="help">?<span class="help__tip">勾选后，可为每个空设置多个正确答案，学生填写其中任意一个即判为正确，每空最多设置 5 个备选答案</span></i>
+                        </label>
+                        <div class="grade-select" data-value="ordered">
+                          <button type="button" class="grade-select__btn" aria-haspopup="listbox" aria-expanded="false">
+                            <span>系统批改（有序）</span>
+                          </button>
+                          <div class="grade-select__menu" role="listbox">
+                            <button type="button" role="option" data-value="ordered" aria-selected="true">系统批改（有序）</button>
+                            <button type="button" role="option" class="grade-option" data-value="unordered">系统批改（无序）<i class="help grade-option__help">?<span class="grade-option__tip" aria-hidden="true">勾选后，本题各空答案不区分顺序。例如：答案为<b class="br">[</b>光照、水分<b class="br">]</b>，填<b class="br">[</b>水分、光照<b class="br">]</b>也正确</span></i></button>
+                            <button type="button" role="option" data-value="manual">手动批改</button>
+                          </div>
+                        </div>
+                        <div class="grade-switch" role="switch" aria-checked="false" title="切换批改方式">
+                          <i class="grade-switch__thumb"></i>
+                          <span>手动批改</span>
+                          <span>系统批改</span>
+                        </div>
+                        <label class="unordered">
+                          <input type="checkbox" />无序批改
+                          <i class="help">?<span class="help__tip">勾选后，本题各空答案不区分顺序。例如：答案为<b class="br">[</b>光照、水分<b class="br">]</b>，填<b class="br">[</b>水分、光照<b class="br">]</b>也正确</span></i>
+                        </label>
+                      </div>
+                    </div>
+                    <div class="field__box field__box--plain"><span class="circle">1</span></div>
+                    <div class="field__box field__box--plain"><span class="circle">2</span>　<span class="frac"><span>2</span><span>3</span></span></div>
+                  </div>
+                  <div class="field alt-field">
+                    <div class="field__label">备选答案</div>
+                    <div class="alt-rows"></div>
+                  </div>
+                  <div class="field">
+                    <div class="field__label is-miss">解析未匹配（若资料无解析内容，可忽略该提示）</div>
+                    <div class="field__box field__box--blank"></div>
+                  </div>
+                </section>
+              </div>
+            </article>
+          </div>
+        </section>
+      </div>
+
+      <div class="confirm-mask" id="confirm">
+        <div class="confirm" role="dialog" aria-modal="true">
+          <div class="confirm__title"><i>!</i>提示</div>
+          <div class="confirm__text">取消后将清空本题已设置的备选答案，确定取消吗？</div>
+          <div class="confirm__actions">
+            <button type="button" data-act="cancel">取消</button>
+            <button type="button" class="is-primary" data-act="ok">确定</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const gradeSelects = [...document.querySelectorAll('.grade-select')];
+
+    function closeGradeSelects(except) {
+      gradeSelects.forEach((el) => {
+        if (el === except) return;
+        el.classList.remove('is-open');
+        el.querySelector('.grade-select__btn').setAttribute('aria-expanded', 'false');
+      });
+    }
+
+    gradeSelects.forEach((el) => {
+      const btn = el.querySelector('.grade-select__btn');
+      const label = btn.querySelector('span');
+      const options = [...el.querySelectorAll('[role="option"]')];
+
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = !el.classList.contains('is-open');
+        closeGradeSelects();
+        el.classList.toggle('is-open', willOpen);
+        btn.setAttribute('aria-expanded', String(willOpen));
+      });
+
+      options.forEach((opt) => {
+        opt.querySelector('.grade-option__help')?.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+        });
+        opt.addEventListener('click', (e) => {
+          e.stopPropagation();
+          el.dataset.value = opt.dataset.value;
+          label.textContent = opt.childNodes[0].textContent.trim();
+          options.forEach((item) => item.setAttribute('aria-selected', String(item === opt)));
+          el.classList.remove('is-open');
+          btn.setAttribute('aria-expanded', 'false');
+        });
+      });
+    });
+
+    document.addEventListener('click', () => closeGradeSelects());
+
+    document.querySelectorAll('.grade-switch').forEach((sw) => {
+      const unordered = sw.parentElement.querySelector('.unordered');
+      const box = unordered.querySelector('input');
+
+      function sync() {
+        const manual = sw.classList.contains('is-manual');
+        if (manual) box.checked = false;
+        box.disabled = manual;
+        sw.setAttribute('aria-checked', String(manual));
+      }
+
+      sw.addEventListener('click', () => {
+        sw.classList.toggle('is-manual');
+        sync();
+      });
+      unordered.querySelector('.help').addEventListener('click', (e) => e.preventDefault());
+      sync();
+    });
+
+    const gradeHomes = [...document.querySelectorAll('.grade-tools')].map((home, i) => ({
+      home,
+      sw: home.querySelector('.grade-switch'),
+      un: home.querySelector('.unordered'),
+      slot: document.querySelectorAll('.grade-slot')[i]
+    }));
+
+    function placeGrade(scheme) {
+      gradeHomes.forEach(({ home, sw, un, slot }) => {
+        (scheme === 'c' ? slot : home).append(sw, un);
+      });
+    }
+
+    document.querySelectorAll('.scheme-bar button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const scheme = btn.dataset.scheme;
+        document.body.classList.remove('is-scheme-a', 'is-scheme-b', 'is-scheme-c');
+        document.body.classList.add(`is-scheme-${scheme}`);
+        document.querySelectorAll('.scheme-bar button').forEach((item) => {
+          item.classList.toggle('is-on', item === btn);
+        });
+        placeGrade(scheme);
+        if (scheme !== 'b') closeGradeSelects();
+      });
+    });
+
+    const ALT_MAX = 5;
+    const ALT_MAX_LEN = 50;
+    const confirmMask = document.getElementById('confirm');
+    let confirmResolve = null;
+
+    function askConfirm() {
+      confirmMask.classList.add('is-open');
+      return new Promise((resolve) => { confirmResolve = resolve; });
+    }
+
+    confirmMask.addEventListener('click', (e) => {
+      const act = e.target.dataset.act;
+      if (!act || !confirmResolve) return;
+      confirmMask.classList.remove('is-open');
+      confirmResolve(act === 'ok');
+      confirmResolve = null;
+    });
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    document.querySelectorAll('.alt-scope').forEach((card) => {
+      const answers = JSON.parse(card.dataset.answers);
+      const toggle = card.querySelector('.alt-toggle input');
+      const rowsEl = card.querySelector('.alt-rows');
+      const emptyAlts = () => answers.map(() => ['']);
+      let alts = toggle.checked ? JSON.parse(card.dataset.alts) : emptyAlts();
+
+      const filled = (list) => list.map((v) => v.trim()).filter(Boolean);
+
+      function rowEl(i) {
+        return rowsEl.querySelector(`.alt-row[data-blank="${i}"]`);
+      }
+
+      function updateCount(i) {
+        const el = rowEl(i).querySelector('.alt-group__count');
+        const used = filled(alts[i]).length;
+        el.textContent = `（${used}/${ALT_MAX}）`;
+        el.classList.toggle('is-full', alts[i].length >= ALT_MAX);
+      }
+
+      function validate(i) {
+        const row = rowEl(i);
+        const seen = new Set([answers[i]]);
+        let dup = false;
+        row.querySelectorAll('.alt-input').forEach((input) => {
+          const v = input.textContent.trim();
+          const bad = !!v && seen.has(v);
+          input.classList.toggle('is-error', bad);
+          if (bad) dup = true;
+          if (v) seen.add(v);
+        });
+        row.querySelector('.alt-error').textContent = dup ? '该答案已存在' : '';
+      }
+
+      function renderRow(i, focusIdx) {
+        const list = alts[i];
+        const full = list.length >= ALT_MAX;
+        const items = list.map((v, j) => `
+          <span class="alt-item">
+            <i class="alt-item__link" aria-hidden="true">🔗</i>
+            <span class="alt-input" contenteditable="plaintext-only" role="textbox" data-blank="${i}" data-idx="${j}" data-placeholder="输入备选答案">${escapeHtml(v)}</span>
+            <i class="alt-item__del" data-blank="${i}" data-idx="${j}" title="删除">✕</i>
+          </span>
+        `).join('');
+        const row = rowEl(i);
+        row.innerHTML = `
+          <div class="alt-group__head">
+            <span class="circle">${i + 1}</span>
+            <span class="alt-group__name">空${i + 1}</span>
+            <span class="alt-group__count"></span>
+            <button type="button" class="alt-add" data-blank="${i}" ${full ? 'disabled title="每空最多 5 个备选答案"' : ''}>+ 添加</button>
+          </div>
+          <div class="alt-chips">${items}</div>
+          <div class="alt-error"></div>
+        `;
+        validate(i);
+        updateCount(i);
+        if (focusIdx != null) placeCaret(row.querySelectorAll('.alt-input')[focusIdx]);
+      }
+
+      function placeCaret(el) {
+        if (!el) return;
+        el.focus();
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        range.collapse(false);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+
+      function renderAll() {
+        rowsEl.innerHTML = answers.map((_, i) => `<div class="alt-row" data-blank="${i}"></div>`).join('');
+        answers.forEach((_, i) => renderRow(i));
+      }
+
+      function addBox(blank) {
+        if (alts[blank].length >= ALT_MAX) return;
+        alts[blank].push('');
+        renderRow(blank, alts[blank].length - 1);
+      }
+
+      rowsEl.addEventListener('input', (e) => {
+        const input = e.target.closest('.alt-input');
+        if (!input) return;
+        const blank = Number(input.dataset.blank);
+        let text = input.textContent.replace(/\n/g, '');
+        if (!text && input.childNodes.length) input.textContent = '';
+        if (text.length > ALT_MAX_LEN) {
+          text = text.slice(0, ALT_MAX_LEN);
+          input.textContent = text;
+          placeCaret(input);
+        }
+        alts[blank][Number(input.dataset.idx)] = text;
+        validate(blank);
+        updateCount(blank);
+      });
+
+      rowsEl.addEventListener('keydown', (e) => {
+        const input = e.target.closest('.alt-input');
+        if (input && e.key === 'Enter') {
+          e.preventDefault();
+          addBox(Number(input.dataset.blank));
+        }
+      });
+
+      rowsEl.addEventListener('click', (e) => {
+        const del = e.target.closest('.alt-item__del');
+        if (del) {
+          const blank = Number(del.dataset.blank);
+          alts[blank].splice(Number(del.dataset.idx), 1);
+          renderRow(blank);
+          return;
+        }
+        const add = e.target.closest('.alt-add');
+        if (add && !add.disabled) addBox(Number(add.dataset.blank));
+      });
+
+      toggle.addEventListener('change', async () => {
+        if (toggle.checked) {
+          card.classList.add('is-alt');
+          renderAll();
+          placeCaret(rowsEl.querySelector('.alt-input'));
+          return;
+        }
+        const hasData = alts.some((list) => filled(list).length);
+        if (hasData) {
+          toggle.checked = true;
+          if (!(await askConfirm())) return;
+          toggle.checked = false;
+        }
+        alts = emptyAlts();
+        card.classList.remove('is-alt');
+        renderAll();
+      });
+
+      card.querySelector('.alt-toggle .help').addEventListener('click', (e) => e.preventDefault());
+      card.classList.toggle('is-alt', toggle.checked);
+      renderAll();
+    });
+
+    const dialog = document.getElementById('dialog');
+    function fit() {
+      const s = Math.min((window.innerWidth - 32) / 1440, (window.innerHeight - 88) / 840, 1);
+      dialog.style.transform = `scale(${s})`;
+    }
+    fit();
+    window.addEventListener('resize', fit);
+  </script>
+</body>
+</html>

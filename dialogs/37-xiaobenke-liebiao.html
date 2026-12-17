@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>校本课 · 纵向列表优化</title>
+  <style>
+    :root {
+      --green: #3cb87a;
+      --green-deep: #2f9b5b;
+      --text: #1f2a24;
+      --muted: #8a9590;
+      --line: #e8eee9;
+      --card: #f7faf8;
+      --track: #e6ebe8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      background: #1a1a1a;
+      font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+    }
+
+    .back-link, .meta {
+      position: fixed;
+      z-index: 20;
+      color: #fff;
+      font-size: 12px;
+      background: rgba(0,0,0,.55);
+      padding: 8px 12px;
+      border-radius: 16px;
+      text-decoration: none;
+    }
+    .back-link { top: 12px; left: 12px; }
+    .meta { top: 12px; right: 12px; color: rgba(255,255,255,.85); }
+
+    .viewport {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 52px 16px 24px;
+    }
+
+    .tablet {
+      width: 1920px;
+      height: 1200px;
+      transform-origin: center center;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0,0,0,.45);
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(ellipse at 88% 8%, rgba(255,255,255,.45), transparent 28%),
+        linear-gradient(180deg, #78d4a0 0%, #4cbe82 38%, #e9f6ef 38%, #e9f6ef 100%);
+    }
+
+    .topbar {
+      height: 88px;
+      display: flex;
+      align-items: center;
+      padding: 0 36px;
+      color: #fff;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .topbar__back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 22px;
+      opacity: .95;
+    }
+
+    .topbar__title {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: .04em;
+    }
+
+    .topbar__actions {
+      margin-left: auto;
+      display: flex;
+      gap: 18px;
+      font-size: 26px;
+      opacity: .95;
+    }
+
+    .deco {
+      position: absolute;
+      right: 56px;
+      top: 18px;
+      width: 120px;
+      height: 72px;
+      opacity: .9;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 78% 42%, #fff 0 8px, transparent 9px),
+        linear-gradient(135deg, transparent 40%, rgba(255,255,255,.35) 41%, transparent 55%);
+    }
+    .deco::before {
+      content: "";
+      position: absolute;
+      right: 8px;
+      top: 10px;
+      width: 54px;
+      height: 40px;
+      border-radius: 6px;
+      background: linear-gradient(160deg, #fff, #dff3e8);
+      box-shadow: 0 6px 14px rgba(20,90,50,.18);
+      transform: rotate(-8deg);
+    }
+
+    .tabs-wrap {
+      padding: 0 28px;
+      margin-top: -4px;
+      flex-shrink: 0;
+    }
+
+    .tabs {
+      height: 64px;
+      border-radius: 18px 18px 0 0;
+      background: rgba(255,255,255,.55);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      overflow: hidden;
+      backdrop-filter: blur(6px);
+    }
+
+    .tab {
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      color: rgba(255,255,255,.92);
+      position: relative;
+      font-weight: 500;
+    }
+
+    .tab + .tab::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 18px;
+      bottom: 18px;
+      width: 1px;
+      background: rgba(255,255,255,.35);
+    }
+
+    .tab.is-active {
+      background: #fff;
+      color: var(--text);
+      font-weight: 700;
+      border-radius: 18px 18px 0 0;
+    }
+
+    .tab.is-active + .tab::before,
+    .tab.is-active::before {
+      display: none;
+    }
+
+    .panel {
+      flex: 1;
+      margin: 0 28px 28px;
+      background: #fff;
+      border-radius: 0 0 22px 22px;
+      padding: 18px 22px 22px;
+      overflow: auto;
+      box-shadow: 0 10px 30px rgba(30,90,50,.08);
+    }
+
+    /* 纵向满宽列表：用横向信息密度填满，避免发空 */
+    .course-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .course {
+      display: grid;
+      grid-template-columns: 108px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 22px;
+      min-height: 108px;
+      padding: 16px 22px 16px 16px;
+      border-radius: 16px;
+      background: var(--card);
+      border: 1px solid #eef3f0;
+      transition: background .15s, box-shadow .15s, transform .15s;
+      cursor: pointer;
+    }
+
+    .course:hover {
+      background: #f1f8f4;
+      box-shadow: 0 8px 22px rgba(47,155,91,.1);
+      transform: translateY(-1px);
+    }
+
+    .course__thumb {
+      width: 108px;
+      height: 78px;
+      border-radius: 12px;
+      background:
+        radial-gradient(circle at 30% 30%, rgba(255,255,255,.7), transparent 40%),
+        linear-gradient(145deg, #d9ecff, #b7d8f8);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .course__thumb::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 70% 70%, rgba(255,255,255,.35) 0 12px, transparent 13px),
+        radial-gradient(circle at 20% 80%, rgba(255,255,255,.2) 0 8px, transparent 9px);
+      opacity: .8;
+    }
+
+    .folder {
+      width: 42px;
+      height: 34px;
+      position: relative;
+      z-index: 1;
+    }
+    .folder::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 6px;
+      width: 42px;
+      height: 28px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #5aa8ef, #3b8fdc);
+      box-shadow: 0 3px 8px rgba(40,100,160,.25);
+    }
+    .folder::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 18px;
+      height: 10px;
+      border-radius: 3px 3px 0 0;
+      background: #7bb8f2;
+    }
+
+    .course__main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .course__title-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .course__title {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: .01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .course__tag {
+      flex-shrink: 0;
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 6px;
+      background: #e8f6ef;
+      color: var(--green-deep);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .course__meta {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      color: var(--muted);
+      font-size: 16px;
+      flex-wrap: wrap;
+    }
+
+    .course__meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #c5cec9;
+    }
+
+    .progress {
+      display: grid;
+      grid-template-columns: 1fr 56px;
+      align-items: center;
+      gap: 12px;
+      max-width: 720px;
+    }
+
+    .progress__bar {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--track);
+      overflow: hidden;
+    }
+
+    .progress__fill {
+      height: 100%;
+      width: 60%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #49c488, #2f9b5b);
+    }
+
+    .progress__num {
+      font-size: 15px;
+      color: var(--green-deep);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .course__side {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      padding-left: 12px;
+      border-left: 1px solid var(--line);
+      min-width: 150px;
+    }
+
+    .course__stat {
+      font-size: 15px;
+      color: var(--muted);
+      text-align: right;
+      line-height: 1.45;
+    }
+
+    .course__stat strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .course__go {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #fff;
+      border: 1px solid var(--line);
+      color: #9aa69f;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+  <a class="back-link" href="../index.html">← 返回列表</a>
+  <div class="meta">校本课 · 纵向满宽列表 · 1920×1200</div>
+
+  <div class="viewport">
+    <div class="tablet" id="tablet">
+      <header class="topbar">
+        <div class="topbar__back">‹ 返回</div>
+        <div class="topbar__title">校本课</div>
+        <div class="topbar__actions">
+          <span>⌕</span>
+          <span>▤</span>
+        </div>
+        <div class="deco" aria-hidden="true"></div>
+      </header>
+
+      <div class="tabs-wrap">
+        <div class="tabs">
+          <div class="tab is-active">英语</div>
+          <div class="tab">数学</div>
+          <div class="tab">物理</div>
+          <div class="tab">化学</div>
+          <div class="tab">生物</div>
+        </div>
+      </div>
+
+      <main class="panel">
+        <div class="course-list" id="list"></div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const courses = [
+      { title: '高中英语寒假特训班', learned: 3, total: 5, teacher: '王老师', update: '今天 09:20', hours: '6.5课时' },
+      { title: '高中英语寒假特训班', learned: 3, total: 5, teacher: '李老师', update: '昨天 16:40', hours: '6.5课时' },
+      { title: '高中英语寒假特训班', learned: 3, total: 5, teacher: '张老师', update: '12-02 11:08', hours: '6.5课时' },
+      { title: '高中英语寒假特训班', learned: 3, total: 5, teacher: '赵老师', update: '12-01 20:15', hours: '6.5课时' },
+      { title: '高中英语寒假特训班', learned: 3, total: 5, teacher: '陈老师', update: '11-30 14:22', hours: '6.5课时' },
+      { title: '高中英语寒假特训班', learned: 3, total: 5, teacher: '刘老师', update: '11-28 10:05', hours: '6.5课时' },
+      { title: '高中英语寒假特训班', learned: 3, total: 5, teacher: '周老师', update: '11-26 19:33', hours: '6.5课时' },
+      { title: '高中英语寒假特训班', learned: 3, total: 5, teacher: '吴老师', update: '11-25 08:50', hours: '6.5课时' },
+      { title: '高中英语寒假特训班', learned: 3, total: 5, teacher: '郑老师', update: '11-24 15:18', hours: '6.5课时' },
+    ];
+
+    document.getElementById('list').innerHTML = courses.map((c) => {
+      const pct = Math.round((c.learned / c.total) * 100);
+      return `
+        <article class="course">
+          <div class="course__thumb"><div class="folder"></div></div>
+          <div class="course__main">
+            <div class="course__title-row">
+              <h3 class="course__title">${c.title}</h3>
+              <span class="course__tag">进行中</span>
+            </div>
+            <div class="course__meta">
+              <span>已学：${c.learned}/${c.total}节</span>
+              <span class="dot"></span>
+              <span>授课：${c.teacher}</span>
+              <span class="dot"></span>
+              <span>最近学习 ${c.update}</span>
+            </div>
+            <div class="progress">
+              <div class="progress__bar"><div class="progress__fill" style="width:${pct}%"></div></div>
+              <div class="progress__num">${pct}%</div>
+            </div>
+          </div>
+          <div class="course__side">
+            <div class="course__stat">课程时长<br /><strong>${c.hours}</strong></div>
+            <div class="course__go">›</div>
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    const tablet = document.getElementById('tablet');
+    function fit() {
+      const s = Math.min((window.innerWidth - 32) / 1920, (window.innerHeight - 88) / 1200, 1);
+      tablet.style.transform = `scale(${s})`;
+    }
+    fit();
+    window.addEventListener('resize', fit);
+  </script>
+</body>
+</html>

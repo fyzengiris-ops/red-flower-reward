@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>激励弹窗预览</title>
+  <style>
+    :root {
+      --brand: #4caf7a;
+      --text: #222;
+      --muted: #666;
+      --line: #e8e8e8;
+      --card: #fff;
+      --bg: #f5f7f6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(76, 175, 122, 0.12), transparent 40%),
+        linear-gradient(180deg, #f8fbf9 0%, var(--bg) 100%);
+      color: var(--text);
+      padding: 40px 24px 64px;
+    }
+
+    .wrap {
+      max-width: 880px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      margin-bottom: 28px;
+    }
+
+    .hero h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-bottom: 8px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px 20px;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+    }
+
+    .card:hover {
+      border-color: #bfe5cf;
+      box-shadow: 0 8px 24px rgba(76, 175, 122, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .card__title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .card__desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .card__action {
+      flex-shrink: 0;
+      color: var(--brand);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .hint {
+      margin-top: 24px;
+      font-size: 12px;
+      color: #999;
+      line-height: 1.6;
+    }
+
+    code {
+      background: #eef3f0;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-family: Consolas, monospace;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1>激励弹窗预览</h1>
+      <p>本地预览站点。后续新增弹窗放到 <code>dialogs/</code>，并在本页加一条入口即可。</p>
+    </div>
+
+    <div class="list">
+      <a class="card" href="./dialogs/39-zuoye-bianji-pigai-fangshi.html">
+        <div>
+          <div class="card__title">39 · 作业编辑 · 新增批改方式字段</div>
+          <div class="card__desc">填空大题、填空子题的【备选答案】和【批改方式】都紧跟在对应答案下方。批改方式为三个选项的下拉，问答子题不出现这两项</div>
+        </div>
+        <div class="card__action">打开预览 →</div>
+      </a>
+      <a class="card" href="./dialogs/38-shibie-zuoye-pigai-qiehuan.html">
+        <div>
+          <div class="card__title">38 · 识别作业资料 · 填空题批改方式切换</div>
+          <div class="card__desc">页顶可切换三种批改方式：方案 A 开关在答案行，方案 B 为下拉，方案 C 把开关放回题型行。填空可「添加备选答案」，每空最多 5 个</div>
+        </div>
+        <div class="card__action">打开预览 →</div>
+      </a>
+      <a class="card" href="./dialogs/37-xiaobenke-liebiao.html">
+        <div>
+          <div class="card__title">37 · 校本课 · 纵向列表优化</div>
+          <div class="card__desc">三列宫格改为满宽纵向列表，横向信息补足密度</div>
+        </div>
+        <div class="card__action">打开预览 →</div>
+      </a>
+      <a class="card" href="./dialogs/36-pad-xiaozu-zuoye-kuaisu-jiangkou.html">
+        <div>
+          <div class="card__title">36 · 小组维度 · 作业快速奖扣</div>
+          <div class="card__desc">整组未提交-2 / 部分提交-1 / 优秀+2 / 良好+1 / 及格0</div>
+        </div>
+        <div class="card__action">打开预览 →</div>
+      </a>
+      <a class="card" href="./dialogs/35-pc-zuoye-baogao-kuaisu-jiangkou-v2.html">
+        <div>
+          <div class="card__title">35 · PC作业报告 · 快速奖扣（改版）</div>
+          <div class="card__desc">去掉不及格 · 新增满分+4 · 优秀+2 / 良好+1 / 及格0</div>
+        </div>
+        <div class="card__action">打开预览 →</div>
+      </a>
+      <a class="card" href="./dialogs/34-honghua-jilu-chengji-manfen.html">
+        <div>
+          <div class="card__title">34 · 红花记录 · 成绩满分</div>
+          <div class="card__desc">新增个人：满分+4 / 优秀+2 / 良好+1 / 及格0</div>
+        </div>
+        <div class="card__action">打开预览 →</div>
+      </a>
+      <a class="card" href="./dialogs/33-pc-zuoye-baogao-kuaisu-jiangkou.html">
+        <div>
+          <div class="card__title">33 · PC作业报告 · 快速奖扣</div>
+          <div class="card__desc">步进版：满分+4 · 优秀+2 / 良好+1 / 及格0 · -30~+30</div>
+        </div>
+        <div class="card__action">打开预览 →</div>
+      </a>
+      <a class="card" href="./dialogs/32-kaodian-qingdan.html">
+        <div>
+          <div class="card__title">32 · 考点清单 · 考点标签改色</div>
+          <div class="card__desc">考点角标：灰→红 · 「考点」文案：白→黑</div>
+        </div>
+        <div class="card__action">打开预览 →</div>
+      </a>
+      <a class="card" href="./dialogs/31-zishiying-shouye.html">
+        <div>
+          <div class="card__title">31 · 自适应首页 · 左侧氛围增强</div>
+          <div class="card__desc">平板 1920×1200 画布 · 知识星球纵深增强</div>
+        </div>
+        <div class="card__action">打开预览 →</div>
+      </a>
+      <a class="card" href="./dialogs/30-qinxue-jilu-yuxi-manfen.html">
+        <div>
+          <div class="card__title">30 · 勤学记录 · 认真完成预习作业</div>
+          <div class="card__desc">新增：满分 6 / 优秀 3 / 良好 1，乐豆 0</div>
+        </div>
+        <div class="card__action">打开预览 →</div>
+      </a>
+      <a class="card" href="./dialogs/29-qinxue-jilu-weitianjiao-1107.html">
+        <div>
+          <div class="card__title">29 · 勤学记录 · 未提交作业（11-07）</div>
+          <div class="card__desc">复制对比：原 -5 / 已改 -3</div>
+        </div>
+        <div class="card__action">打开预览 →</div>
+      </a>
+      <a class="card" href="./dialogs/28-qinxue-jilu-anshi-tijiao-wenda.html">
+        <div>
+          <div class="card__title">28 · 勤学记录 · 按时提交作业（问答题）</div>
+          <div class="card__desc">复制对比：原 1 / 已改 3</div>
+        </div>
+        <div class="card__action">打开预览 →</div>
+      </a>
+      <a class="card" href="./dialogs/27-qinxue-jilu-anshi-kejian.html">
+        <div>
+          <div class="card__title">27 · 勤学记录 · 未按时学习课件</div>
+          <div class="card__desc">复制对比：原 -2 / 已改 -3</div>
+        </div>
+        <div class="card__action">打开预览 →</div>
+      </a>
+      <a class="card" href="./dialogs/26-qinxue-jilu-weitianjiao-duibi.html">
+        <div>
+          <div class="card__title">26 · 勤学记录 · 未提交作业对比</div>
+          <div class="card__desc">复制对比：原 -5 / 已改 -3</div>
+        </div>
+        <div class="card__action">打开预览 →</div>
+      </a>
+      <a class="card" href="./dialogs/25-qinxue-jilu-anshi-tijiao.html">
+        <div>
+          <div class="card__title">25 · 勤学记录 · 按时提交作业</div>
+          <div class="card__desc">复制对比：原 1 / 已改 3</div>
+        </div>
+        <div class="card__action">打开预览 →</div>
+      </a>
+      <a class="card" href="./dialogs/24-qinxue-jilu-ketang-queqin.html">
+        <div>
+          <div class="card__title">24 · 勤学记录 · 课堂缺勤</div>
+          <div class="card__desc">复制对比：原 -3 / 已改 0</div>
+        </div>
+        <div class="card__action">打开预览 →</div>
+      </a>
+      <a class="card" href="./dialogs/23-qinxue-jilu-ketang-7-10.html">
+        <div>
+          <div class="card__title">23 · 勤学记录 · 获得课堂7到10名</div>
+          <div class="card__desc">顶部新增：勤学分 1，乐豆 0</div>
+        </div>
+        <div class="card__action">打开预览 →</div>
+      </a>
+      <a class="card" href="./dialogs/22-qinxue-jilu-ketang-4-6.html">
+        <div>
+          <div class="card__title">22 · 勤学记录 · 获得课堂4到6名</div>
+          <div class="card__desc">顶部新增：勤学分 2，乐豆 0</div>
+        </div>
+        <div class="card__action">打开预览 →</div>
+      </a>
+      <a class="card" href="./dialogs/21-qinxue-jilu-ketang-tanhua.html">
+        <div>
+          <div class="card__title">21 · 勤学记录 · 获得课堂探花</div>
+          <div class="card__desc">复制对比：原 0 / 已改 3，乐豆 10</div>
+        </div>
+        <div class="card__action">打开预览 →</div>
+      </a>
+      <a class="card" href="./dialogs/20-qinxue-jilu-ketang-bangyan.html">
+        <div>
+          <div class="card__title">20 · 勤学记录 · 获得课堂榜眼</div>
+          <div class="card__desc">复制对比：原 0 / 已改 3</div>
+        </div>
+        <div class="card__action">打开预览 →</div>
+      </a>
+      <a class="card" href="./dialogs/19-qinxue-jilu-ketang-zhuangyuan.html">
+        <div>
+          <div class="card__title">19 · 勤学记录 · 获得课堂状元</div>
+          <div class="card__desc">复制对比：原 0 / 已改 3</div>
+        </div>
+        <div class="card__action">打开预览 →</div>
+      </a>
+      <a class="card" href="./dialogs/18-qinxue-jilu-ketang-chuqin.html">
+        <div>
+          <div class="card__title">18 · 勤学记录 · 课堂出勤</div>
+          <div class="card__desc">顶部新增：课堂出勤，勤学分 1</div>
+        </div>
+        <div class="card__action">打开预览 →</div>
+      </a>
+      <a class="card" href="./dialogs/17-qinxue-jilu-pigai-hebing.html">
+        <div>
+          <div class="card__title">17 · 勤学记录 · 批改任务合并</div>
+          <div class="card__desc">完成批改需改 / 未完成批改新增，并补两条自批</div>
+        </div>
+        <div class="card__action">打开预览 →</div>
+      </a>
+      <a class="card" href="./dialogs/16-qinxue-jilu-weitianjiao-koufen.html">
+        <div>
+          <div class="card__title">16 · 勤学记录 · 未提交作业扣分</div>
+          <div class="card__desc">框选条勤学分由 -5 调整为 -3</div>
+        </div>
+        <div class="card__action">打开预览 →</div>
+      </a>
+      <a class="card" href="./dialogs/15-qinxue-jilu-weike-koufen.html">
+        <div>
+          <div class="card__title">15 · 勤学记录 · 未按时完成学习微课</div>
+          <div class="card__desc">复制对比：原 -2 / 已改 -3</div>
+        </div>
+        <div class="card__action">打开预览 →</div>
+      </a>
+      <a class="card" href="./dialogs/14-qinxue-jilu-zuoye-zipi.html">
+        <div>
+          <div class="card__title">14 · 勤学记录 · 完成作业自批</div>
+          <div class="card__desc">勤学分由 2 调整为 1</div>
+        </div>
+        <div class="card__action">打开预览 →</div>
+      </a>
+      <a class="card" href="./dialogs/13-qinxue-jilu-weike.html">
+        <div>
+          <div class="card__title">13 · 勤学记录 · 按时学习微课</div>
+          <div class="card__desc">复制对比：原 2 / 已改 3</div>
+        </div>
+        <div class="card__action">打开预览 →</div>
+      </a>
+      <a class="card" href="./dialogs/12-qinxue-jilu-weitianjiao.html">
+        <div>
+          <div class="card__title">12 · 勤学记录 · 未提交作业</div>
+          <div class="card__desc">框选条勤学分由 -5 调整为 -3</div>
+        </div>
+        <div class="card__action">打开预览 →</div>
+      </a>
+      <a class="card" href="./dialogs/11-qinxue-jilu-pigai.html">
+        <div>
+          <div class="card__title">11 · 勤学记录 · 批改任务</div>
+          <div class="card__desc">顶部新增：完成 +1 / 未完成 -1，乐豆 0</div>
+        </div>
+        <div class="card__action">打开预览 →</div>
+      </a>
+      <a class="card" href="./dialogs/10-qinxue-jilu-dingzheng.html">
+        <div>
+          <div class="card__title">10 · 勤学记录 · 订正作业</div>
+          <div class="card__desc">顶部新增：订正作业“xxx（试卷名称）”，勤学分 1，乐豆 0</div>
+        </div>
+        <div class="card__action">打开预览 →</div>
+      </a>
+      <a class="card" href="./dialogs/09-qinxue-jilu-zuoye-chengji.html">
+        <div>
+          <div class="card__title">09 · 勤学记录 · 认真完成作业</div>
+          <div class="card__desc">顶部新增三条：满分 +6 / 优秀 +3 / 良好 +1</div>
+        </div>
+        <div class="card__action">打开预览 →</div>
+      </a>
+      <a class="card" href="./dialogs/08-qinxue-jilu-ketang-mingci.html">
+        <div>
+          <div class="card__title">08 · 勤学记录 · 课堂名次</div>
+          <div class="card__desc">顶部新增三条：状元榜眼探花 +3 / 4-6名 +2 / 7-10名 +1</div>
+        </div>
+        <div class="card__action">打开预览 →</div>
+      </a>
+      <a class="card" href="./dialogs/07-qinxue-jilu-suitang.html">
+        <div>
+          <div class="card__title">07 · 勤学记录 · 随堂测试</div>
+          <div class="card__desc">顶部新增：参与 +1 / 未参与 -1，乐豆 0</div>
+        </div>
+        <div class="card__action">打开预览 →</div>
+      </a>
+      <a class="card" href="./dialogs/06-qinxue-jilu.html">
+        <div>
+          <div class="card__title">06 · 勤学记录 · 快速问答</div>
+          <div class="card__desc">顶部新增：参与快速问答 +1 / 未参与快速问答 -1</div>
+        </div>
+        <div class="card__action">打开预览 →</div>
+      </a>
+      <a class="card" href="./dialogs/05-kongke-pc-geren-kuaisu-jiangkou.html">
+        <div>
+          <div class="card__title">05 · 空课 · PC个人 · 快速奖扣</div>
+          <div class="card__desc">字段同校课PAD个人，支持步进调分与区间限制</div>
+        </div>
+        <div class="card__action">打开预览 →</div>
+      </a>
+      <a class="card" href="./dialogs/04-honghua-jilu.html">
+        <div>
+          <div class="card__title">04 · 红花记录</div>
+          <div class="card__desc">本期新增：完成全部预习任务 +3 / 成绩满分 +4</div>
+        </div>
+        <div class="card__action">打开预览 →</div>
+      </a>
+      <a class="card" href="./dialogs/03-pc-xiaozu-kuaisu-jiangkou.html">
+        <div>
+          <div class="card__title">03 · 校课 · PC小组 · 快速奖扣</div>
+          <div class="card__desc">字段同 PAD小组，支持步进调分与区间限制</div>
+        </div>
+        <div class="card__action">打开预览 →</div>
+      </a>
+      <a class="card" href="./dialogs/02-pad-xiaozu-kuaisu-jiangkou.html">
+        <div>
+          <div class="card__title">02 · 校课 · PAD小组 · 快速奖扣</div>
+          <div class="card__desc">任务完成度 / 预习效果 · 固定默认规则</div>
+        </div>
+        <div class="card__action">打开预览 →</div>
+      </a>
+      <a class="card" href="./dialogs/01-kuaisu-jiangkou.html">
+        <div>
+          <div class="card__title">01 · 校课 · PAD个人 · 快速奖扣</div>
+          <div class="card__desc">任务完成度 / 预习效果 · 固定默认规则</div>
+        </div>
+        <div class="card__action">打开预览 →</div>
+      </a>
+    </div>
+
+    <p class="hint">
+      启动预览：在项目目录执行 <code>npm run preview</code>，浏览器打开
+      <code>http://localhost:5173</code>
+    </p>
+  </div>
+</body>
+</html>

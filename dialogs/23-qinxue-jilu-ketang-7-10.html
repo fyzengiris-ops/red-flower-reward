@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>勤学记录 · 获得课堂7到10名</title>
+  <style>
+    :root {
+      --header: #1f6f6a;
+      --line: #e6e6e6;
+      --text: #333;
+      --muted: #666;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #f5f5f5;
+      color: var(--text);
+    }
+
+    .back-link {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 20;
+      color: #fff;
+      text-decoration: none;
+      font-size: 13px;
+      background: rgba(0, 0, 0, 0.45);
+      padding: 8px 12px;
+      border-radius: 16px;
+    }
+
+    .site-header {
+      background: var(--header);
+      color: #fff;
+      padding: 0 24px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .logo {
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 14px;
+    }
+
+    .nav span {
+      padding: 8px 12px;
+      border-radius: 4px;
+      opacity: 0.85;
+    }
+
+    .nav .is-active {
+      background: rgba(255, 255, 255, 0.16);
+      opacity: 1;
+      font-weight: 600;
+    }
+
+    .page {
+      max-width: 1100px;
+      margin: 24px auto;
+      padding: 0 20px 48px;
+    }
+
+    .panel {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th,
+    td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+    }
+
+    th {
+      background: #fafafa;
+      color: var(--muted);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    tr.is-new td {
+      background: #f7fcfa;
+    }
+
+    .tag {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-size: 12px;
+      color: #2e7d57;
+      background: #e8f6ef;
+      vertical-align: middle;
+    }
+
+    .points--minus {
+      color: #e57373;
+      font-weight: 600;
+    }
+
+    .points--plus {
+      color: #1f6f6a;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <a class="back-link" href="../index.html">← 返回弹窗列表</a>
+
+  <header class="site-header">
+    <div class="logo">leke.cn · 我的成长</div>
+    <nav class="nav">
+      <span>每日任务</span>
+      <span>勤学PK</span>
+      <span>勤学周报</span>
+      <span>我的成就</span>
+      <span>荣耀资料</span>
+      <span class="is-active">勤学记录</span>
+      <span>红花记录</span>
+    </nav>
+  </header>
+
+  <main class="page">
+    <div class="panel">
+      <table>
+        <thead>
+          <tr>
+            <th>时间</th>
+            <th>勤学行为状态</th>
+            <th>奖扣说明</th>
+            <th>勤学分</th>
+            <th>乐豆</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>2026-11-06 15:56:11</td>
+            <td>按时提交作业</td>
+            <td>按时提交作业 “《5.5 一次函数的简单应用》第一课时”</td>
+            <td>1</td>
+            <td>1</td>
+          </tr>
+          <tr>
+            <td>2026-11-06 15:44:05</td>
+            <td>按时提交作业</td>
+            <td>按时提交作业 “专题 7 不等式（组）的实际应用（一）：范围问题”</td>
+            <td>1</td>
+            <td>1</td>
+          </tr>
+          <tr>
+            <td>2026-11-06 15:22:46</td>
+            <td>课堂缺勤</td>
+            <td>数学课 缺勤</td>
+            <td class="points--minus">-3</td>
+            <td class="points--minus">-3</td>
+          </tr>
+          <tr class="is-new">
+            <td id="newTime"></td>
+            <td>获得课堂7到10名</td>
+            <td>数学课 获得课堂7到10名</td>
+            <td class="points--plus">1<span class="tag">新增</span></td>
+            <td>0</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <script>
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    document.getElementById('newTime').textContent =
+      `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  </script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>快速奖扣 · PC作业报告（改版）</title>
+  <link rel="stylesheet" href="../assets/dialog.css" />
+  <style>
+    .rule-row.is-new {
+      background: #f7fcfa;
+      margin: 0 -10px;
+      padding: 6px 10px;
+      border-radius: 4px;
+    }
+
+    .tag-new {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #2e7d57;
+      background: #e8f6ef;
+      vertical-align: middle;
+    }
+
+  </style>
+</head>
+<body>
+  <a class="back-link" href="../index.html">← 返回弹窗列表</a>
+
+  <div class="mask">
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+      <div class="dialog__header" id="dialogTitle">快速奖扣</div>
+
+      <div class="dialog__body">
+        <div class="rule-list">
+          <div class="rule-row">
+            <span class="rule-row__label">未提交</span>
+            <span class="points points--minus">-2</span>
+          </div>
+        </div>
+
+        <div class="rule-grid">
+          <div class="rule-row is-new">
+            <span class="rule-row__label">成绩满分<span class="tag-new">新增</span></span>
+            <span class="points points--plus">+4</span>
+          </div>
+          <div class="rule-row">
+            <span class="rule-row__label">成绩优秀</span>
+            <span class="points points--plus">+2</span>
+          </div>
+          <div class="rule-row">
+            <span class="rule-row__label">成绩良好</span>
+            <span class="points points--plus">+1</span>
+          </div>
+          <div class="rule-row">
+            <span class="rule-row__label">成绩及格</span>
+            <span class="points points--zero">0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="dialog__footer">
+        <button type="button" class="btn-cancel" id="btnCancel">取消</button>
+        <button type="button" class="btn-confirm" id="btnConfirm">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    document.getElementById('btnCancel').addEventListener('click', () => showToast('已取消'));
+    document.getElementById('btnConfirm').addEventListener('click', () => showToast('已按默认规则确认奖扣'));
+  </script>
+</body>
+</html>

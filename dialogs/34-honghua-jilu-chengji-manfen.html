@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>红花记录 · 成绩满分</title>
+  <style>
+    :root {
+      --header: #1f6f6a;
+      --line: #e6e6e6;
+      --text: #333;
+      --muted: #666;
+      --plus: #1f6f6a;
+      --minus: #e57373;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #f5f5f5;
+      color: var(--text);
+    }
+
+    .back-link {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 20;
+      color: #fff;
+      text-decoration: none;
+      font-size: 13px;
+      background: rgba(0, 0, 0, 0.45);
+      padding: 8px 12px;
+      border-radius: 16px;
+    }
+
+    .site-header {
+      background: var(--header);
+      color: #fff;
+      padding: 0 24px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .logo {
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 14px;
+    }
+
+    .nav span {
+      padding: 8px 12px;
+      border-radius: 4px;
+      opacity: 0.85;
+    }
+
+    .nav .is-active {
+      background: rgba(255, 255, 255, 0.16);
+      opacity: 1;
+      font-weight: 600;
+    }
+
+    .page {
+      max-width: 1100px;
+      margin: 24px auto;
+      padding: 0 20px 48px;
+    }
+
+    .panel {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th,
+    td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+    }
+
+    th {
+      background: #fafafa;
+      color: var(--muted);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    tbody tr:nth-child(even) td {
+      background: #f7fafa;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    tr.is-new td {
+      background: #f7fcfa;
+    }
+
+    .points {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .points--plus {
+      color: var(--plus);
+    }
+
+    .points--minus {
+      color: var(--minus);
+    }
+
+    .tag {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-size: 12px;
+      color: #2e7d57;
+      background: #e8f6ef;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+  <a class="back-link" href="../index.html">← 返回弹窗列表</a>
+
+  <header class="site-header">
+    <div class="logo">leke.cn · 我的成长</div>
+    <nav class="nav">
+      <span>每日任务</span>
+      <span>勤学PK</span>
+      <span>勤学周报</span>
+      <span>我的成就</span>
+      <span>荣耀资料</span>
+      <span>勤学记录</span>
+      <span class="is-active">红花记录</span>
+    </nav>
+  </header>
+
+  <main class="page">
+    <div class="panel">
+      <table>
+        <thead>
+          <tr>
+            <th>时间</th>
+            <th>类别</th>
+            <th>奖扣老师</th>
+            <th>奖扣说明</th>
+            <th>红花</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script>
+    function nowText() {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    const currentTime = nowText();
+
+    // 顶部：小组维度四条；其后为个人/整组奖扣等
+    const records = [
+      {
+        time: currentTime,
+        category: '作业',
+        teacher: 'zfy',
+        desc: 'xxx作业名称，因整组未提交老师扣除',
+        points: -2,
+        isNew: true,
+      },
+      {
+        time: currentTime,
+        category: '作业',
+        teacher: 'zfy',
+        desc: 'xxx作业名称，因部分提交老师扣除',
+        points: -1,
+        isNew: true,
+      },
+      {
+        time: currentTime,
+        category: '作业',
+        teacher: 'zfy',
+        desc: 'xxx作业名称，因平均成绩优秀老师奖励',
+        points: 2,
+        isNew: true,
+      },
+      {
+        time: currentTime,
+        category: '作业',
+        teacher: 'zfy',
+        desc: 'xxx作业名称，因平均成绩良好老师奖励',
+        points: 1,
+        isNew: true,
+      },
+      {
+        time: currentTime,
+        category: '作业',
+        teacher: 'zfy',
+        desc: 'xxx作业名称，因成绩满分老师奖励',
+        points: 4,
+        isNew: true,
+      },
+      {
+        time: currentTime,
+        category: '作业',
+        teacher: 'zfy',
+        desc: 'xxx作业名称，因成绩优秀老师奖励',
+        points: 2,
+        isNew: true,
+      },
+      {
+        time: currentTime,
+        category: '作业',
+        teacher: 'zfy',
+        desc: 'xxx作业名称，因成绩良好老师奖励',
+        points: 1,
+        isNew: true,
+      },
+      {
+        time: currentTime,
+        category: '作业',
+        teacher: 'zfy',
+        desc: 'xxx作业名称，因成绩及格老师奖励',
+        points: 0,
+        isNew: true,
+      },
+      {
+        time: currentTime,
+        category: '作业',
+        teacher: 'zfy',
+        desc: 'xxx作业名称，老师对整组扣除红花',
+        points: -1,
+        isNew: true,
+      },
+      {
+        time: currentTime,
+        category: '作业',
+        teacher: 'zfy',
+        desc: 'xxx作业名称，老师对整组奖励红花',
+        points: 3,
+        isNew: true,
+      },
+      {
+        time: currentTime,
+        category: '作业',
+        teacher: 'zfy',
+        desc: 'xxx作业名称，因成绩满分老师奖励',
+        points: 10,
+        isNew: true,
+      },
+      {
+        time: '2026-12-02 14:55:24',
+        category: '作业',
+        teacher: 'zfy',
+        desc: '验证作业报告的红花奖扣,因成绩及格奖励',
+        points: 6,
+      },
+      {
+        time: '2026-12-01 17:35:49',
+        category: '预习',
+        teacher: 'zfy',
+        desc: '2026-11-21 08:00,因未提交作业扣除',
+        points: -2,
+      },
+      {
+        time: '2026-11-18 17:27:57',
+        category: '作业',
+        teacher: 'zfy',
+        desc: '学生批改态度不认真，zfy老师扣除了你1朵红花',
+        points: -1,
+      },
+      {
+        time: '2026-11-18 17:27:37',
+        category: '作业',
+        teacher: 'zfy',
+        desc: '学生批改态度不认真，zfy老师扣除了你1朵红花',
+        points: -1,
+      },
+      {
+        time: '2026-11-18 03:00:00',
+        category: '乐答',
+        teacher: 'zfy',
+        desc: '2026年11月17日向语文老师通过乐答提问内容,老师奖励',
+        points: 1,
+      },
+      {
+        time: '2026-11-09 14:13:03',
+        category: '课堂',
+        teacher: 'zfy',
+        desc: 'zfy（语文）老师 奖励（精彩回答）',
+        points: 3,
+      },
+      {
+        time: '2026-11-09 14:12:53',
+        category: '课堂',
+        teacher: 'zfy',
+        desc: 'zfy老师（语文）整组奖励',
+        points: 3,
+      },
+    ];
+
+    function formatPoints(points) {
+      return points > 0 ? `+${points}` : String(points);
+    }
+
+    function pointsClass(points) {
+      return points < 0 ? 'points--minus' : 'points--plus';
+    }
+
+    document.getElementById('tbody').innerHTML = records.map((row) => `
+      <tr class="${row.isNew ? 'is-new' : ''}">
+        <td>${row.time}</td>
+        <td>${row.category}</td>
+        <td>${row.teacher}</td>
+        <td>${row.desc}${row.isNew ? '<span class="tag">新增</span>' : ''}</td>
+        <td class="points ${pointsClass(row.points)}">${formatPoints(row.points)}</td>
+      </tr>
+    `).join('');
+  </script>
+</body>
+</html>
