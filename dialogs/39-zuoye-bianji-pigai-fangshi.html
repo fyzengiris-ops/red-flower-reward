@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>作业编辑 · 新增批改方式字段</title>
+  <title>作业编辑 · 备选答案批改方式状态</title>
   <style>
     :root {
       --teal: #17b3a3;
@@ -386,7 +386,32 @@
       vertical-align: -2px;
     }
 
-    /* 批改方式：三个选项的下拉，和 38 页方案 B 一致 */
+    /* 批改方式状态：跟随备选答案展示，只读不可编辑 */
+    .grade-status {
+      display: inline-flex;
+      align-items: center;
+      margin-left: 14px;
+      padding: 1px 7px;
+      border: 1px solid #d9e8e6;
+      border-radius: 4px;
+      background: #f7fbfa;
+      color: #607b78;
+      font-family: "Microsoft YaHei", sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 18px;
+      white-space: nowrap;
+      user-select: none;
+      pointer-events: none;
+    }
+    .grade-status--unordered {
+      border-color: #cfe6e2;
+      background: #f2faf8;
+      color: #4f827c;
+    }
+    .grade-row { display: none; }
+
+    /* 保留旧的下拉样式定义，供其他页面局部复用 */
     .grade-field {
       display: flex;
       align-items: center;
@@ -676,7 +701,7 @@
 </head>
 <body>
   <a class="back-link" href="../index.html">← 返回列表</a>
-  <div class="meta">作业编辑 · 填空题的备选答案和批改方式紧跟在对应答案下方</div>
+  <div class="meta">作业编辑 · 批改方式以只读状态展示在备选答案末尾</div>
 
   <div class="viewport">
     <div class="screen" id="screen">
@@ -743,32 +768,7 @@
                 <div class="q__row">
                   <span class="q__label">【答案】</span>
                   <span class="q__value">
-                    <span class="ans-group"><span class="ans-no">(1)</span><span class="q__value--answer">√2</span></span>
-                  </span>
-                  <span class="ai-btn">◎ AI解析</span>
-                </div>
-
-                <div class="q__row">
-                  <span class="q__label">【备选答案】</span>
-                  <span class="q__value">
-                    <span class="ans-group"><span class="ans-no">(1)</span><span class="alt-list"><span class="q__value--answer alt-val" contenteditable="plaintext-only">1.414</span><i class="alt-sep" aria-hidden="true">/</i><span class="q__value--answer alt-val" contenteditable="plaintext-only">根号2</span></span></span>
-                  </span>
-                  <span></span>
-                </div>
-
-                <div class="q__row">
-                  <span class="q__label">【批改方式】</span>
-                  <span class="q__value grade-field">
-                    <div class="grade-select" data-value="ordered">
-                      <button type="button" class="grade-select__btn" aria-haspopup="listbox" aria-expanded="false">
-                        <span>系统批改（有序）</span>
-                      </button>
-                      <div class="grade-select__menu" role="listbox">
-                        <button type="button" role="option" data-value="ordered" aria-selected="true">系统批改（有序）</button>
-                        <button type="button" role="option" class="grade-option" data-value="unordered">系统批改（无序）<i class="help grade-option__help">?<span class="grade-option__tip" aria-hidden="true">勾选后，本题各空答案不区分顺序。例如：答案为<b class="br">[</b>光照、水分<b class="br">]</b>，填<b class="br">[</b>水分、光照<b class="br">]</b>也正确</span></i></button>
-                        <button type="button" role="option" data-value="manual">手动批改</button>
-                      </div>
-                    </div>
+                    <span class="ans-group"><span class="ans-no">(1)</span><span class="alt-list"><span class="q__value--answer alt-val" contenteditable="plaintext-only">1.414</span><i class="alt-sep" aria-hidden="true">/</i><span class="q__value--answer alt-val" contenteditable="plaintext-only">根号2</span></span></span><span class="grade-status" aria-label="批改方式：系统批改">系统批改</span>
                   </span>
                   <span></span>
                 </div>
@@ -812,36 +812,11 @@
                 <div class="q__row">
                   <span class="q__label">【答案-1】</span>
                   <span class="q__value">
-                    <span class="ans-group"><span class="ans-no">(1)</span><span class="q__value--answer"><i>S</i><sub><i>n</i>+1</sub> − 2<i>S</i><sub><i>n</i></sub> = 1</span></span>
-                    <span class="ans-group"><span class="ans-no">(2)</span><span class="q__value--answer"><i>S</i><sub><i>n</i></sub> − 2<i>S</i><sub><i>n</i>−1</sub> = 1</span></span>
-                  </span>
-                  <span class="ai-btn">◎ AI解析</span>
-                </div>
-                <div class="q__row">
-                  <span class="q__label">【备选答案-1】</span>
-                  <span class="q__value">
                     <span class="ans-group"><span class="ans-no">(1)</span><span class="alt-list"><span class="q__value--answer alt-val" contenteditable="plaintext-only">Sₙ₊₁ = 2Sₙ + 1</span></span></span>
-                    <span class="ans-group"><span class="ans-no">(2)</span><span class="alt-list"><span class="q__value--answer alt-val" contenteditable="plaintext-only">Sₙ = 2Sₙ₋₁ + 1</span></span></span>
+                    <span class="ans-group"><span class="ans-no">(2)</span><span class="alt-list"><span class="q__value--answer alt-val" contenteditable="plaintext-only">Sₙ = 2Sₙ₋₁ + 1</span></span></span><span class="grade-status grade-status--unordered" aria-label="批改方式：系统批改（答案不限顺序）">系统批改（答案不限顺序）</span>
                   </span>
                   <span></span>
                 </div>
-                <div class="q__row">
-                  <span class="q__label">【批改方式-1】</span>
-                  <span class="q__value grade-field">
-                    <div class="grade-select" data-value="ordered">
-                      <button type="button" class="grade-select__btn" aria-haspopup="listbox" aria-expanded="false">
-                        <span>系统批改（有序）</span>
-                      </button>
-                      <div class="grade-select__menu" role="listbox">
-                        <button type="button" role="option" data-value="ordered" aria-selected="true">系统批改（有序）</button>
-                        <button type="button" role="option" class="grade-option" data-value="unordered">系统批改（无序）<i class="help grade-option__help">?<span class="grade-option__tip" aria-hidden="true">勾选后，本题各空答案不区分顺序。例如：答案为<b class="br">[</b>光照、水分<b class="br">]</b>，填<b class="br">[</b>水分、光照<b class="br">]</b>也正确</span></i></button>
-                        <button type="button" role="option" data-value="manual">手动批改</button>
-                      </div>
-                    </div>
-                  </span>
-                  <span></span>
-                </div>
-
                 <div class="q__row">
                   <span class="q__label">【答案-2】</span>
                   <span class="q__value">① <i>b</i><sub><i>n</i></sub> = <span class="frac"><span><i>n</i></span><span>2<sup><i>n</i>−1</sup></span></span>；②存在，<i>n</i> = 2</span>
@@ -851,36 +826,11 @@
                 <div class="q__row">
                   <span class="q__label">【答案-3】</span>
                   <span class="q__value">
-                    <span class="ans-group"><span class="ans-no">(1)</span><span class="q__value--answer"><span class="frac"><span>5</span><span>6</span></span></span></span>
-                    <span class="ans-group"><span class="ans-no">(2)</span><span class="q__value--answer"><span class="frac"><span>2</span><span>3</span></span></span></span>
-                  </span>
-                  <span class="ai-btn">◎ AI解析</span>
-                </div>
-                <div class="q__row">
-                  <span class="q__label">【备选答案-3】</span>
-                  <span class="q__value">
                     <span class="ans-group"><span class="ans-no">(1)</span><span class="alt-list"><span class="q__value--answer alt-val" contenteditable="plaintext-only">5÷6</span></span></span>
-                    <span class="ans-group"><span class="ans-no">(2)</span><span class="alt-list"><span class="q__value--answer alt-val" contenteditable="plaintext-only">2÷3</span></span></span>
+                    <span class="ans-group"><span class="ans-no">(2)</span><span class="alt-list"><span class="q__value--answer alt-val" contenteditable="plaintext-only">2÷3</span></span></span><span class="grade-status grade-status--unordered" aria-label="批改方式：系统批改（答案不限顺序）">系统批改（答案不限顺序）</span>
                   </span>
                   <span></span>
                 </div>
-                <div class="q__row">
-                  <span class="q__label">【批改方式-3】</span>
-                  <span class="q__value grade-field">
-                    <div class="grade-select" data-value="ordered">
-                      <button type="button" class="grade-select__btn" aria-haspopup="listbox" aria-expanded="false">
-                        <span>系统批改（有序）</span>
-                      </button>
-                      <div class="grade-select__menu" role="listbox">
-                        <button type="button" role="option" data-value="ordered" aria-selected="true">系统批改（有序）</button>
-                        <button type="button" role="option" class="grade-option" data-value="unordered">系统批改（无序）<i class="help grade-option__help">?<span class="grade-option__tip" aria-hidden="true">勾选后，本题各空答案不区分顺序。例如：答案为<b class="br">[</b>光照、水分<b class="br">]</b>，填<b class="br">[</b>水分、光照<b class="br">]</b>也正确</span></i></button>
-                        <button type="button" role="option" data-value="manual">手动批改</button>
-                      </div>
-                    </div>
-                  </span>
-                  <span></span>
-                </div>
-
                 <div class="q__row">
                   <span class="q__label">【解析-1】</span>
                   <div class="q__value analysis">
