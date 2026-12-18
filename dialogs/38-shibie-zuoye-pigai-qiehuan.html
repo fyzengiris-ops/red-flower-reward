@@ -1028,7 +1028,7 @@
       flex: 0 0 auto;
       min-width: 0;
     }
-    .inline-alt-item:last-child { flex: 1 1 auto; min-width: 0; }
+    .inline-alt-item:nth-last-child(2) { flex: 1 1 auto; min-width: 0; }
     .inline-alt-separator {
       display: inline-grid;
       place-items: center;
@@ -1056,7 +1056,7 @@
       cursor: text;
       white-space: nowrap;
     }
-    .inline-alt-item:last-child .inline-alt-input { flex: 1; min-width: 56px; }
+    .inline-alt-item:nth-last-child(2) .inline-alt-input { flex: 1; min-width: 56px; }
     .inline-alt-input:empty::before {
       content: attr(data-placeholder);
       color: #9aa5af;
@@ -1077,6 +1077,31 @@
       cursor: pointer;
     }
     .inline-alt-delete:hover { background: #dfe7ea; color: #53616b; }
+
+    .inline-alt-add {
+      display: inline-grid;
+      flex: 0 0 24px;
+      place-items: center;
+      align-self: flex-start;
+      width: 24px;
+      height: 24px;
+      margin-top: 1px;
+      padding: 0;
+      border: 1px solid #cbd3d9;
+      border-radius: 4px;
+      background: #fff;
+      color: var(--teal);
+      font-size: 17px;
+      font-weight: 500;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .inline-alt-add:hover:not(:disabled) { border-color: var(--teal); background: var(--teal-soft); }
+    .inline-alt-add:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+    .inline-alt-add:disabled { color: #b8c1c8; background: #f5f7f8; cursor: not-allowed; }
+    .inline-alt-add-wrap { flex: 0 0 24px; display: inline-flex; align-items: flex-start; }
+    .inline-alt-item { max-width: 100%; }
+    .inline-alt-input { max-width: 100%; overflow-wrap: anywhere; white-space: pre-wrap; }
 
     .alt-field { display: none; }
     .alt-scope.is-alt .alt-field { display: block; animation: fade-in .2s ease; }
@@ -1505,7 +1530,7 @@
                     <div class="grade-tools" data-blank-count="1">
                       <label class="alt-toggle">
                         <input type="checkbox" />添加备选答案
-                        <i class="help">?<span class="help__tip">勾选后，每个空的标准答案后新增一个备选答案输入框。在答案末尾手动输入 @@ 可继续添加，每空最多设置 5 个备选答案，学生填写其中任意一个即判为正确。</span></i>
+                        <i class="help">?<span class="help__tip">勾选后，每个空的标准答案后新增一个备选答案输入框。点击当前空末尾的＋可继续添加，每空最多设置 5 个备选答案，学生填写其中任意一个即判为正确。</span></i>
                       </label>
                       <div class="grade-select" data-value="ordered">
                         <button type="button" class="grade-select__btn" aria-haspopup="listbox" aria-expanded="false">
@@ -1603,7 +1628,7 @@
                       <div class="grade-tools" data-blank-count="2">
                         <label class="alt-toggle">
                           <input type="checkbox" />添加备选答案
-                          <i class="help">?<span class="help__tip">勾选后，每个空的标准答案后新增一个备选答案输入框。在答案末尾手动输入 @@ 可继续添加，每空最多设置 5 个备选答案，学生填写其中任意一个即判为正确。</span></i>
+                          <i class="help">?<span class="help__tip">勾选后，每个空的标准答案后新增一个备选答案输入框。点击当前空末尾的＋可继续添加，每空最多设置 5 个备选答案，学生填写其中任意一个即判为正确。</span></i>
                         </label>
                         <div class="grade-select" data-value="ordered">
                           <button type="button" class="grade-select__btn" aria-haspopup="listbox" aria-expanded="false">
@@ -1708,7 +1733,7 @@
                       <div class="grade-tools" data-blank-count="2">
                         <label class="alt-toggle">
                           <input type="checkbox" />添加备选答案
-                          <i class="help">?<span class="help__tip">勾选后，每个空的标准答案后新增一个备选答案输入框。在答案末尾手动输入 @@ 可继续添加，每空最多设置 5 个备选答案，学生填写其中任意一个即判为正确。</span></i>
+                          <i class="help">?<span class="help__tip">勾选后，每个空的标准答案后新增一个备选答案输入框。点击当前空末尾的＋可继续添加，每空最多设置 5 个备选答案，学生填写其中任意一个即判为正确。</span></i>
                         </label>
                         <div class="grade-select" data-value="ordered">
                           <button type="button" class="grade-select__btn" aria-haspopup="listbox" aria-expanded="false">
@@ -1921,6 +1946,33 @@
       }
     }
 
+    // Each answer row owns a single trailing add button; never count it as an answer.
+    function syncInlineAddButton(list) {
+      if (!list) return;
+      const count = list.querySelectorAll('.inline-alt-item').length;
+      let wrap = list.querySelector('.inline-alt-add-wrap');
+      if (!count) {
+        wrap?.remove();
+        return;
+      }
+      if (!wrap) {
+        wrap = document.createElement('span');
+        wrap.className = 'inline-alt-add-wrap';
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'inline-alt-add';
+        button.textContent = '+';
+        button.setAttribute('aria-label', '添加备选答案');
+        wrap.append(button);
+      }
+      list.append(wrap);
+      const button = wrap.querySelector('.inline-alt-add');
+      button.disabled = count >= INLINE_ALT_MAX;
+      const tip = button.disabled ? '每空最多设置5个备选答案' : '添加备选答案';
+      wrap.title = tip;
+      button.title = tip;
+    }
+
     function addInlineAlternative(editor) {
       const list = editor.closest('.fill-answer-row')?.querySelector('.inline-alt-list');
       if (!list || list.querySelectorAll('.inline-alt-input').length >= INLINE_ALT_MAX) return false;
@@ -1933,6 +1985,7 @@
         <button type="button" class="inline-alt-delete" aria-label="删除备选答案">×</button>
       `;
       list.append(item);
+      syncInlineAddButton(list);
       editor.closest('.recognition-answer-line')?.classList.add('has-inline-alts');
       const nextInput = item.querySelector('.inline-alt-input');
       bindInlineEditor(nextInput);
@@ -2021,12 +2074,28 @@
 
       scope.querySelector('.alt-toggle .help').addEventListener('click', (e) => e.preventDefault());
 
-      // Delegate deletion so dynamically created blank rows work identically.
+      // Delegate both actions so dynamically created blank rows work identically.
       field.addEventListener('click', (event) => {
+        const addButton = event.target.closest('.inline-alt-add');
+        if (addButton) {
+          if (addButton.disabled) return;
+          const list = addButton.closest('.inline-alt-list');
+          const empty = [...list.querySelectorAll('.inline-alt-input')]
+            .find((input) => !input.textContent.trim());
+          if (empty) {
+            placeInlineCaret(empty);
+            return;
+          }
+          const editor = list.closest('.fill-answer-row').querySelector('.recognition-answer');
+          const nextInput = addInlineAlternative(editor);
+          if (nextInput) placeInlineCaret(nextInput);
+          return;
+        }
         const deleteButton = event.target.closest('.inline-alt-delete');
         if (!deleteButton) return;
         const list = deleteButton.closest('.inline-alt-list');
         deleteButton.closest('.inline-alt-item')?.remove();
+        syncInlineAddButton(list);
         if (!list.querySelector('.inline-alt-input')) {
           list.closest('.recognition-answer-line')?.classList.remove('has-inline-alts');
         }
@@ -2047,6 +2116,7 @@
         syncAlternativeToggle(scope);
       });
 
+      scope.querySelectorAll('.inline-alt-list').forEach(syncInlineAddButton);
       syncAlternativeToggle(scope);
     });
 
