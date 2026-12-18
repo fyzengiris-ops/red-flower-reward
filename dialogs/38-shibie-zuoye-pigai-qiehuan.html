@@ -805,7 +805,8 @@
       background: var(--teal-soft);
       box-shadow: 0 0 0 2px rgba(23,179,163,.12);
     }
-    body.is-scheme-a .field__box--plain.recognition-only {
+    body.is-scheme-a .fill-answer-row,
+    body.is-scheme-b .fill-answer-row {
       display: flex;
       align-items: baseline;
       width: 100%;
@@ -1504,7 +1505,7 @@
                     <div class="grade-tools" data-blank-count="1">
                       <label class="alt-toggle">
                         <input type="checkbox" />添加备选答案
-                        <i class="help">?<span class="help__tip">勾选后，可为每个空设置多个正确答案，学生填写其中任意一个即判为正确，每空最多设置 5 个备选答案</span></i>
+                        <i class="help">?<span class="help__tip">勾选后，每个空的标准答案后新增一个备选答案输入框。在答案末尾手动输入 @@ 可继续添加，每空最多设置 5 个备选答案，学生填写其中任意一个即判为正确。</span></i>
                       </label>
                       <div class="grade-select" data-value="ordered">
                         <button type="button" class="grade-select__btn" aria-haspopup="listbox" aria-expanded="false">
@@ -1532,14 +1533,7 @@
                       </label>
                     </div>
                   </div>
-                  <div class="field__box field__box--plain recognition-only"><span class="circle">1</span><span class="recognition-answer-line"><span class="recognition-answer-segment"><span class="recognition-answer" contenteditable="plaintext-only" role="textbox" aria-label="第11题标准答案">√2</span></span><span class="inline-alt-list" aria-label="第11题备选答案"></span></span></div>
-                  <div class="picture-answer-list picture-only" aria-label="图片模式答案">
-                    <div class="picture-answer-row"><span class="circle">1</span><span class="picture-answer-row__line">√2</span></div>
-                  </div>
-                </div>
-                <div class="field alt-field recognition-only">
-                  <div class="field__label">备选答案</div>
-                  <div class="alt-rows"></div>
+                  <div class="field__box field__box--plain fill-answer-row"><span class="circle">1</span><span class="recognition-answer-line"><span class="recognition-answer-segment"><span class="recognition-answer" contenteditable="plaintext-only" role="textbox" aria-label="第11题标准答案">√2</span></span><span class="inline-alt-list" aria-label="第11题备选答案"></span></span></div>
                 </div>
                 <div class="field recognition-only">
                   <div class="field__label">解析 🔗</div>
@@ -1609,7 +1603,7 @@
                       <div class="grade-tools" data-blank-count="2">
                         <label class="alt-toggle">
                           <input type="checkbox" />添加备选答案
-                          <i class="help">?<span class="help__tip">勾选后，可为每个空设置多个正确答案，学生填写其中任意一个即判为正确，每空最多设置 5 个备选答案</span></i>
+                          <i class="help">?<span class="help__tip">勾选后，每个空的标准答案后新增一个备选答案输入框。在答案末尾手动输入 @@ 可继续添加，每空最多设置 5 个备选答案，学生填写其中任意一个即判为正确。</span></i>
                         </label>
                         <div class="grade-select" data-value="ordered">
                           <button type="button" class="grade-select__btn" aria-haspopup="listbox" aria-expanded="false">
@@ -1637,16 +1631,8 @@
                         </label>
                       </div>
                     </div>
-                    <div class="field__box field__box--plain recognition-only"><span class="circle">1</span><span class="recognition-answer-line"><span class="recognition-answer-segment"><span class="recognition-answer" contenteditable="plaintext-only" role="textbox" aria-label="第17题子题1标准答案"><i>S</i><sub><i>n</i>+1</sub> − 2<i>S</i><sub><i>n</i></sub> = 1</span></span><span class="inline-alt-list" aria-label="第17题子题1第1空备选答案"></span></span></div>
-                    <div class="field__box field__box--plain recognition-only"><span class="circle">2</span><span class="recognition-answer-line"><span class="recognition-answer-segment"><span class="recognition-answer" contenteditable="plaintext-only" role="textbox" aria-label="第17题子题1第二空标准答案"><i>S</i><sub><i>n</i></sub> − 2<i>S</i><sub><i>n</i>−1</sub> = 1</span></span><span class="inline-alt-list" aria-label="第17题子题1第2空备选答案"></span></span></div>
-                    <div class="picture-answer-list picture-only" aria-label="图片模式答案">
-                      <div class="picture-answer-row"><span class="circle">1</span><span class="picture-answer-row__line"><i>S</i><sub><i>n</i>+1</sub> − 2<i>S</i><sub><i>n</i></sub> = 1</span></div>
-                      <div class="picture-answer-row"><span class="circle">2</span><span class="picture-answer-row__line"><i>S</i><sub><i>n</i></sub> − 2<i>S</i><sub><i>n</i>−1</sub> = 1</span></div>
-                  </div>
-                  <div class="field alt-field">
-                    <div class="field__label">备选答案</div>
-                    <div class="alt-rows"></div>
-                  </div>
+                    <div class="field__box field__box--plain fill-answer-row"><span class="circle">1</span><span class="recognition-answer-line"><span class="recognition-answer-segment"><span class="recognition-answer" contenteditable="plaintext-only" role="textbox" aria-label="第17题子题1标准答案"><i>S</i><sub><i>n</i>+1</sub> − 2<i>S</i><sub><i>n</i></sub> = 1</span></span><span class="inline-alt-list" aria-label="第17题子题1第1空备选答案"></span></span></div>
+                    <div class="field__box field__box--plain fill-answer-row"><span class="circle">2</span><span class="recognition-answer-line"><span class="recognition-answer-segment"><span class="recognition-answer" contenteditable="plaintext-only" role="textbox" aria-label="第17题子题1第二空标准答案"><i>S</i><sub><i>n</i></sub> − 2<i>S</i><sub><i>n</i>−1</sub> = 1</span></span><span class="inline-alt-list" aria-label="第17题子题1第2空备选答案"></span></span></div>
                   <div class="field">
                     <div class="field__label">子题解析 🔗</div>
                     <div class="field__box">
@@ -1722,7 +1708,7 @@
                       <div class="grade-tools" data-blank-count="2">
                         <label class="alt-toggle">
                           <input type="checkbox" />添加备选答案
-                          <i class="help">?<span class="help__tip">勾选后，可为每个空设置多个正确答案，学生填写其中任意一个即判为正确，每空最多设置 5 个备选答案</span></i>
+                          <i class="help">?<span class="help__tip">勾选后，每个空的标准答案后新增一个备选答案输入框。在答案末尾手动输入 @@ 可继续添加，每空最多设置 5 个备选答案，学生填写其中任意一个即判为正确。</span></i>
                         </label>
                         <div class="grade-select" data-value="ordered">
                           <button type="button" class="grade-select__btn" aria-haspopup="listbox" aria-expanded="false">
@@ -1750,16 +1736,8 @@
                         </label>
                       </div>
                     </div>
-                    <div class="field__box field__box--plain recognition-only"><span class="circle">1</span><span class="recognition-answer-line"><span class="recognition-answer-segment"><span class="recognition-answer" contenteditable="plaintext-only" role="textbox" aria-label="第17题子题3第1空标准答案"></span></span><span class="inline-alt-list" aria-label="第17题子题3第1空备选答案"></span></span></div>
-                    <div class="field__box field__box--plain recognition-only"><span class="circle">2</span><span class="recognition-answer-line"><span class="recognition-answer-segment"><span class="recognition-answer" contenteditable="plaintext-only" role="textbox" aria-label="第17题子题3第2空标准答案"><span class="frac"><span>2</span><span>3</span></span></span></span><span class="inline-alt-list" aria-label="第17题子题3第2空备选答案"></span></span></div>
-                    <div class="picture-answer-list picture-only" aria-label="图片模式答案">
-                      <div class="picture-answer-row"><span class="circle">1</span><span class="picture-answer-row__line"></span></div>
-                      <div class="picture-answer-row"><span class="circle">2</span><span class="picture-answer-row__line">2/3</span></div>
-                    </div>
-                  </div>
-                  <div class="field alt-field">
-                    <div class="field__label">备选答案</div>
-                    <div class="alt-rows"></div>
+                    <div class="field__box field__box--plain fill-answer-row"><span class="circle">1</span><span class="recognition-answer-line"><span class="recognition-answer-segment"><span class="recognition-answer" contenteditable="plaintext-only" role="textbox" aria-label="第17题子题3第1空标准答案"></span></span><span class="inline-alt-list" aria-label="第17题子题3第1空备选答案"></span></span></div>
+                    <div class="field__box field__box--plain fill-answer-row"><span class="circle">2</span><span class="recognition-answer-line"><span class="recognition-answer-segment"><span class="recognition-answer" contenteditable="plaintext-only" role="textbox" aria-label="第17题子题3第2空标准答案"><span class="frac"><span>2</span><span>3</span></span></span></span><span class="inline-alt-list" aria-label="第17题子题3第2空备选答案"></span></span></div>
                   </div>
                   <div class="field">
                     <div class="field__label is-miss">解析未匹配（若资料无解析内容，可忽略该提示）</div>
@@ -1837,6 +1815,7 @@
         output.textContent = String(count);
         counter.dataset.count = String(count);
         tools?.setAttribute('data-blank-count', String(count));
+        counter.dispatchEvent(new CustomEvent('blank-count-change', { bubbles: true, detail: { count } }));
         if (count < 2) {
           const unordered = tools?.querySelector('.unordered input');
           if (unordered) unordered.checked = false;
@@ -1899,8 +1878,6 @@
       });
     });
 
-    const ALT_MAX = 5;
-    const ALT_MAX_LEN = 50;
     const confirmMask = document.getElementById('confirm');
     let confirmResolve = null;
 
@@ -1915,151 +1892,6 @@
       confirmMask.classList.remove('is-open');
       confirmResolve(act === 'ok');
       confirmResolve = null;
-    });
-
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    }
-
-    document.querySelectorAll('.alt-scope').forEach((card) => {
-      const answers = JSON.parse(card.dataset.answers);
-      const toggle = card.querySelector('.alt-toggle input');
-      const rowsEl = card.querySelector('.alt-rows');
-      const emptyAlts = () => answers.map(() => ['']);
-      let alts = toggle.checked ? JSON.parse(card.dataset.alts) : emptyAlts();
-
-      const filled = (list) => list.map((v) => v.trim()).filter(Boolean);
-
-      function rowEl(i) {
-        return rowsEl.querySelector(`.alt-row[data-blank="${i}"]`);
-      }
-
-      function updateCount(i) {
-        const el = rowEl(i).querySelector('.alt-group__count');
-        const used = filled(alts[i]).length;
-        el.textContent = `（${used}/${ALT_MAX}）`;
-        el.classList.toggle('is-full', alts[i].length >= ALT_MAX);
-      }
-
-      function validate(i) {
-        const row = rowEl(i);
-        const seen = new Set([answers[i]]);
-        let dup = false;
-        row.querySelectorAll('.alt-input').forEach((input) => {
-          const v = input.textContent.trim();
-          const bad = !!v && seen.has(v);
-          input.classList.toggle('is-error', bad);
-          if (bad) dup = true;
-          if (v) seen.add(v);
-        });
-        row.querySelector('.alt-error').textContent = dup ? '该答案已存在' : '';
-      }
-
-      function renderRow(i, focusIdx) {
-        const list = alts[i];
-        const full = list.length >= ALT_MAX;
-        const items = list.map((v, j) => `
-          <span class="alt-item">
-            <i class="alt-item__link" aria-hidden="true">🔗</i>
-            <span class="alt-input" contenteditable="plaintext-only" role="textbox" data-blank="${i}" data-idx="${j}" data-placeholder="输入备选答案">${escapeHtml(v)}</span>
-            <i class="alt-item__del" data-blank="${i}" data-idx="${j}" title="删除">✕</i>
-          </span>
-        `).join('');
-        const row = rowEl(i);
-        row.innerHTML = `
-          <div class="alt-group__head">
-            <span class="circle">${i + 1}</span>
-            <span class="alt-group__name">空${i + 1}</span>
-            <span class="alt-group__count"></span>
-            <button type="button" class="alt-add" data-blank="${i}" ${full ? 'disabled title="每空最多 5 个备选答案"' : ''}>+ 添加</button>
-          </div>
-          <div class="alt-chips">${items}</div>
-          <div class="alt-error"></div>
-        `;
-        validate(i);
-        updateCount(i);
-        if (focusIdx != null) placeCaret(row.querySelectorAll('.alt-input')[focusIdx]);
-      }
-
-      function placeCaret(el) {
-        if (!el) return;
-        el.focus();
-        const range = document.createRange();
-        range.selectNodeContents(el);
-        range.collapse(false);
-        const sel = window.getSelection();
-        sel.removeAllRanges();
-        sel.addRange(range);
-      }
-
-      function renderAll() {
-        rowsEl.innerHTML = answers.map((_, i) => `<div class="alt-row" data-blank="${i}"></div>`).join('');
-        answers.forEach((_, i) => renderRow(i));
-      }
-
-      function addBox(blank) {
-        if (alts[blank].length >= ALT_MAX) return;
-        alts[blank].push('');
-        renderRow(blank, alts[blank].length - 1);
-      }
-
-      rowsEl.addEventListener('input', (e) => {
-        const input = e.target.closest('.alt-input');
-        if (!input) return;
-        const blank = Number(input.dataset.blank);
-        let text = input.textContent.replace(/\n/g, '');
-        if (!text && input.childNodes.length) input.textContent = '';
-        if (text.length > ALT_MAX_LEN) {
-          text = text.slice(0, ALT_MAX_LEN);
-          input.textContent = text;
-          placeCaret(input);
-        }
-        alts[blank][Number(input.dataset.idx)] = text;
-        validate(blank);
-        updateCount(blank);
-      });
-
-      rowsEl.addEventListener('keydown', (e) => {
-        const input = e.target.closest('.alt-input');
-        if (input && e.key === 'Enter') {
-          e.preventDefault();
-          addBox(Number(input.dataset.blank));
-        }
-      });
-
-      rowsEl.addEventListener('click', (e) => {
-        const del = e.target.closest('.alt-item__del');
-        if (del) {
-          const blank = Number(del.dataset.blank);
-          alts[blank].splice(Number(del.dataset.idx), 1);
-          renderRow(blank);
-          return;
-        }
-        const add = e.target.closest('.alt-add');
-        if (add && !add.disabled) addBox(Number(add.dataset.blank));
-      });
-
-      toggle.addEventListener('change', async () => {
-        if (toggle.checked) {
-          card.classList.add('is-alt');
-          renderAll();
-          placeCaret(rowsEl.querySelector('.alt-input'));
-          return;
-        }
-        const hasData = alts.some((list) => filled(list).length);
-        if (hasData) {
-          toggle.checked = true;
-          if (!(await askConfirm())) return;
-          toggle.checked = false;
-        }
-        alts = emptyAlts();
-        card.classList.remove('is-alt');
-        renderAll();
-      });
-
-      card.querySelector('.alt-toggle .help').addEventListener('click', (e) => e.preventDefault());
-      card.classList.toggle('is-alt', toggle.checked);
-      renderAll();
     });
 
     const INLINE_ALT_MAX = 5;
@@ -2090,7 +1922,7 @@
     }
 
     function addInlineAlternative(editor) {
-      const list = editor.closest('.field__box')?.querySelector('.inline-alt-list');
+      const list = editor.closest('.fill-answer-row')?.querySelector('.inline-alt-list');
       if (!list || list.querySelectorAll('.inline-alt-input').length >= INLINE_ALT_MAX) return false;
 
       const item = document.createElement('span');
@@ -2104,6 +1936,7 @@
       editor.closest('.recognition-answer-line')?.classList.add('has-inline-alts');
       const nextInput = item.querySelector('.inline-alt-input');
       bindInlineEditor(nextInput);
+      syncAlternativeToggle(editor.closest('.alt-scope'));
       return nextInput;
     }
 
@@ -2113,7 +1946,7 @@
 
     function bindInlineEditor(editor) {
       editor.addEventListener('input', (event) => {
-        if (!document.body.classList.contains('is-scheme-a') || !isManualTextInput(event)) return;
+        if ((!document.body.classList.contains('is-scheme-a') && !document.body.classList.contains('is-scheme-b')) || !isManualTextInput(event)) return;
         const text = editor.textContent.replace(/\r?\n/g, '');
         if (!text.endsWith('@@')) return;
         const nextInput = addInlineAlternative(editor);
@@ -2127,17 +1960,94 @@
       });
     }
 
+    // Both modes share the same answer rows and inline alternative state.
+    function answerRows(scope) {
+      return [...scope.querySelectorAll('.fill-answer-row')];
+    }
+
+    function syncAlternativeToggle(scope) {
+      if (!scope) return;
+      const toggle = scope.querySelector('.alt-toggle input');
+      if (toggle) toggle.checked = !!scope.querySelector('.inline-alt-item');
+    }
+
+    function clearInlineAlternatives(scope) {
+      answerRows(scope).forEach((row) => {
+        row.querySelector('.inline-alt-list').replaceChildren();
+        row.querySelector('.recognition-answer-line').classList.remove('has-inline-alts');
+      });
+      syncAlternativeToggle(scope);
+    }
+
+    function makeAnswerRow(index) {
+      const row = document.createElement('div');
+      row.className = 'field__box field__box--plain fill-answer-row';
+      row.innerHTML = '<span class="circle">' + index + '</span>' +
+        '<span class="recognition-answer-line"><span class="recognition-answer-segment">' +
+        '<span class="recognition-answer" contenteditable="plaintext-only" role="textbox" aria-label="第' + index + '空标准答案"></span>' +
+        '</span><span class="inline-alt-list" aria-label="第' + index + '空备选答案"></span></span>';
+      bindInlineEditor(row.querySelector('.recognition-answer'));
+      return row;
+    }
+
     document.querySelectorAll('.recognition-answer, .inline-alt-input').forEach(bindInlineEditor);
 
-    document.querySelectorAll('.inline-alt-list').forEach((list) => {
-      list.addEventListener('click', (event) => {
+    document.querySelectorAll('.alt-scope').forEach((scope) => {
+      const toggle = scope.querySelector('.alt-toggle input');
+      const field = scope.querySelector('.picture-answer-field');
+
+      // Checking the picture-mode checkbox creates one inline input for each blank,
+      // exactly as entering @@ at the end of its standard answer would do.
+      toggle.addEventListener('change', async () => {
+        if (toggle.checked) {
+          let first = null;
+          answerRows(scope).forEach((row) => {
+            if (row.querySelector('.inline-alt-item')) return;
+            const input = addInlineAlternative(row.querySelector('.recognition-answer'));
+            if (!first && input) first = input;
+          });
+          syncAlternativeToggle(scope);
+          if (first) placeInlineCaret(first);
+          return;
+        }
+        const hasData = [...scope.querySelectorAll('.inline-alt-input')]
+          .some((input) => input.textContent.trim());
+        if (hasData) {
+          toggle.checked = true;
+          if (!(await askConfirm())) return;
+        }
+        clearInlineAlternatives(scope);
+      });
+
+      scope.querySelector('.alt-toggle .help').addEventListener('click', (e) => e.preventDefault());
+
+      // Delegate deletion so dynamically created blank rows work identically.
+      field.addEventListener('click', (event) => {
         const deleteButton = event.target.closest('.inline-alt-delete');
         if (!deleteButton) return;
+        const list = deleteButton.closest('.inline-alt-list');
         deleteButton.closest('.inline-alt-item')?.remove();
         if (!list.querySelector('.inline-alt-input')) {
           list.closest('.recognition-answer-line')?.classList.remove('has-inline-alts');
         }
+        syncAlternativeToggle(scope);
       });
+
+      // Keep visible answer rows in step with the picture-mode blank counter.
+      field.addEventListener('blank-count-change', (event) => {
+        const count = event.detail.count;
+        const wasChecked = toggle.checked;
+        const rows = answerRows(scope);
+        for (let i = rows.length; i > count; i--) rows[i - 1].remove();
+        for (let i = rows.length + 1; i <= count; i++) {
+          const row = makeAnswerRow(i);
+          field.append(row);
+          if (wasChecked) addInlineAlternative(row.querySelector('.recognition-answer'));
+        }
+        syncAlternativeToggle(scope);
+      });
+
+      syncAlternativeToggle(scope);
     });
 
     const dialog = document.getElementById('dialog');
