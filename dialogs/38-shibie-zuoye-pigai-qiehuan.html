@@ -794,7 +794,6 @@
     }
     .alt-toggle input { width: 14px; height: 14px; }
 
-    body.is-scheme-a .alt-toggle { display: none; }
     .recognition-answer {
       min-width: 34px;
       outline: none;
@@ -833,180 +832,6 @@
     }
     .recognition-answer-line.has-inline-alts .recognition-answer-segment {
       flex: 0 0 auto;
-    }
-    .answer-label-help {
-      position: relative;
-      display: inline-block;
-      cursor: help;
-    }
-    .answer-label-help__tip {
-      display: none;
-      position: absolute;
-      left: 0;
-      top: calc(100% + 9px);
-      width: 560px;
-      max-width: calc(100vw - 40px);
-      padding: 14px 16px 13px;
-      border-radius: 10px;
-      background: #223140;
-      color: #fff;
-      font-size: 11px;
-      font-weight: 400;
-      line-height: 1.5;
-      text-align: left;
-      white-space: normal;
-      z-index: 60;
-      box-shadow: 0 10px 26px rgba(0,0,0,.24);
-      pointer-events: none;
-    }
-    .answer-label-help__tip::before {
-      content: "";
-      position: absolute;
-      left: 24px;
-      top: -13px;
-      width: 22px;
-      height: 22px;
-      background: #223140;
-      transform: rotate(45deg);
-    }
-    body.is-scheme-a .answer-label-help:hover .answer-label-help__tip { display: block; }
-    body.is-scheme-b .answer-label-help { cursor: default; }
-    .answer-trigger-tip__headline {
-      display: block;
-      font-size: 15px;
-      font-weight: 400;
-      line-height: 1.45;
-    }
-    .answer-trigger-tip__token {
-      display: inline-block;
-      margin: 0 3px;
-      padding: 1px 6px;
-      border-radius: 5px;
-      background: #32bfae;
-      color: #fff;
-      font-family: "SFMono-Regular", Consolas, monospace;
-      letter-spacing: 1px;
-    }
-    .answer-trigger-tip__example-title {
-      display: inline-block;
-      margin-top: 10px;
-      padding: 3px 8px;
-      border-radius: 6px;
-      background: #68798a;
-      font-size: 11px;
-      font-weight: 400;
-    }
-    .answer-trigger-tip__steps {
-      display: flex;
-      align-items: flex-end;
-      gap: 5px;
-      margin-top: 28px;
-    }
-    .answer-trigger-tip__step {
-      flex: 0 0 auto;
-      min-width: 0;
-    }
-    .answer-trigger-tip__step:last-child {
-      flex: 1;
-      min-width: 0;
-    }
-    .answer-trigger-tip__step:first-child .answer-trigger-tip__demo { padding-right: 37px; }
-    .answer-trigger-tip__step:last-child .answer-trigger-tip__demo { width: calc(100% - 30px); }
-    .answer-trigger-tip__step-head {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      margin-bottom: 5px;
-      font-size: 10px;
-      font-weight: 400;
-      white-space: normal;
-    }
-    .answer-trigger-tip__number {
-      display: inline-grid;
-      place-items: center;
-      width: 19px;
-      height: 19px;
-      flex-shrink: 0;
-      border-radius: 50%;
-      background: #edf3f7;
-      color: #263846;
-      font-size: 10px;
-    }
-    .answer-trigger-tip__arrow {
-      flex: 0 0 auto;
-      padding-bottom: 8px;
-      color: #e7eef2;
-      font-size: 18px;
-      line-height: 1;
-    }
-    .answer-trigger-tip__demo {
-      display: flex;
-      align-items: center;
-      min-height: 36px;
-      padding: 6px 7px;
-      border-radius: 6px;
-      background: #fff;
-      color: #20272d;
-      font-family: "Cambria Math", "Times New Roman", "SimSun", serif;
-      font-size: 12px;
-    }
-    .answer-trigger-tip__demo-number { flex: 0 0 auto; margin-right: 5px; }
-    .answer-trigger-tip__demo-line {
-      flex: 0 0 auto;
-      width: fit-content;
-      padding: 0 3px 4px;
-      border-bottom: 1px solid #2ab6a8;
-      white-space: nowrap;
-    }
-    .answer-trigger-tip__demo-input {
-      background: #c8f3ee;
-      border-right: 4px solid #2398b8;
-    }
-    .answer-trigger-tip__caret {
-      display: inline-block;
-      width: 1px;
-      height: 15px;
-      margin-left: 2px;
-      background: #2398b8;
-      vertical-align: -4px;
-    }
-    .answer-trigger-tip__separator {
-      display: inline-grid;
-      place-items: center;
-      width: 18px;
-      height: 18px;
-      flex: 0 0 auto;
-      margin: 0 4px;
-      border-radius: 4px;
-      background: #eef1f4;
-      color: #65727c;
-      font-family: "Microsoft YaHei", sans-serif;
-      font-size: 11px;
-      line-height: 1;
-    }
-    .answer-trigger-tip__alt-line {
-      flex: 1;
-      min-width: 0;
-      color: #9aa5af;
-    }
-    .answer-trigger-tip__note {
-      display: block;
-      margin-top: 10px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(224,235,241,.35);
-      color: #e0e8ed;
-      font-size: 10px;
-    }
-    .answer-trigger-tip__info {
-      display: inline-grid;
-      place-items: center;
-      width: 16px;
-      height: 16px;
-      margin-right: 5px;
-      border: 1px solid #dce8ed;
-      border-radius: 50%;
-      font-weight: 400;
-      vertical-align: -4px;
     }
     .inline-alt-list {
       display: flex;
@@ -1530,17 +1355,7 @@
                       <button type="button" data-count-action="increase" aria-label="增加空数">＋</button>
                     </span>
                   </div>
-                  <div class="field__label field__label--row"><span class="answer-label-help">答案<span class="answer-label-help__tip">
-                    <span class="answer-trigger-tip__headline">在标准答案末尾手动输入 <span class="answer-trigger-tip__token">@@</span>，即可添加备选答案。</span>
-                    <span class="answer-trigger-tip__steps">
-                      <span class="answer-trigger-tip__step"><span class="answer-trigger-tip__step-head"><span class="answer-trigger-tip__number">1</span>输入前</span><span class="answer-trigger-tip__demo"><span class="answer-trigger-tip__demo-number">①</span><span class="answer-trigger-tip__demo-line">√2</span></span></span>
-                      <span class="answer-trigger-tip__arrow">→</span>
-                      <span class="answer-trigger-tip__step"><span class="answer-trigger-tip__step-head"><span class="answer-trigger-tip__number">2</span>输入：在 √2 后补充 @@</span><span class="answer-trigger-tip__demo"><span class="answer-trigger-tip__demo-number">①</span><span class="answer-trigger-tip__demo-line answer-trigger-tip__demo-input">√2@@<i class="answer-trigger-tip__caret"></i></span></span></span>
-                      <span class="answer-trigger-tip__arrow">→</span>
-                      <span class="answer-trigger-tip__step"><span class="answer-trigger-tip__step-head"><span class="answer-trigger-tip__number">3</span>结果</span><span class="answer-trigger-tip__demo"><span class="answer-trigger-tip__demo-number">①</span><span class="answer-trigger-tip__demo-line">√2</span><i class="answer-trigger-tip__separator">/</i><span class="answer-trigger-tip__demo-line answer-trigger-tip__alt-line">输入备选答案</span></span></span>
-                    </span>
-                    <span class="answer-trigger-tip__note"><span class="answer-trigger-tip__info">i</span>注：仅手动输入 @@ 时触发，粘贴或识别出的 @@ 不触发。</span>
-                  </span></span> 🔗
+                  <div class="field__label field__label--row"><span>答案</span> 🔗
                     <div class="grade-tools" data-blank-count="1">
                       <label class="alt-toggle">
                         <input type="checkbox" />添加备选答案
@@ -1628,17 +1443,7 @@
                         <button type="button" data-count-action="increase" aria-label="增加空数">＋</button>
                       </span>
                     </div>
-                    <div class="field__label field__label--row"><span class="answer-label-help">子题答案<span class="answer-label-help__tip">
-                      <span class="answer-trigger-tip__headline">在标准答案末尾手动输入 <span class="answer-trigger-tip__token">@@</span>，即可添加备选答案。</span>
-                      <span class="answer-trigger-tip__steps">
-                        <span class="answer-trigger-tip__step"><span class="answer-trigger-tip__step-head"><span class="answer-trigger-tip__number">1</span>输入前</span><span class="answer-trigger-tip__demo"><span class="answer-trigger-tip__demo-number">①</span><span class="answer-trigger-tip__demo-line">√2</span></span></span>
-                        <span class="answer-trigger-tip__arrow">→</span>
-                        <span class="answer-trigger-tip__step"><span class="answer-trigger-tip__step-head"><span class="answer-trigger-tip__number">2</span>输入：在 √2 后补充 @@</span><span class="answer-trigger-tip__demo"><span class="answer-trigger-tip__demo-number">①</span><span class="answer-trigger-tip__demo-line answer-trigger-tip__demo-input">√2@@<i class="answer-trigger-tip__caret"></i></span></span></span>
-                        <span class="answer-trigger-tip__arrow">→</span>
-                        <span class="answer-trigger-tip__step"><span class="answer-trigger-tip__step-head"><span class="answer-trigger-tip__number">3</span>结果</span><span class="answer-trigger-tip__demo"><span class="answer-trigger-tip__demo-number">①</span><span class="answer-trigger-tip__demo-line">√2</span><i class="answer-trigger-tip__separator">/</i><span class="answer-trigger-tip__demo-line answer-trigger-tip__alt-line">输入备选答案</span></span></span>
-                      </span>
-                      <span class="answer-trigger-tip__note"><span class="answer-trigger-tip__info">i</span>注：仅手动输入 @@ 时触发，粘贴或识别出的 @@ 不触发。</span>
-                    </span></span> 🔗
+                    <div class="field__label field__label--row"><span>子题答案</span> 🔗
                       <div class="grade-tools" data-blank-count="2">
                         <label class="alt-toggle">
                           <input type="checkbox" />添加备选答案
@@ -1733,17 +1538,7 @@
                         <button type="button" data-count-action="increase" aria-label="增加空数">＋</button>
                       </span>
                     </div>
-                    <div class="field__label field__label--row"><span class="answer-label-help">子题答案<span class="answer-label-help__tip">
-                      <span class="answer-trigger-tip__headline">在标准答案末尾手动输入 <span class="answer-trigger-tip__token">@@</span>，即可添加备选答案。</span>
-                      <span class="answer-trigger-tip__steps">
-                        <span class="answer-trigger-tip__step"><span class="answer-trigger-tip__step-head"><span class="answer-trigger-tip__number">1</span>输入前</span><span class="answer-trigger-tip__demo"><span class="answer-trigger-tip__demo-number">①</span><span class="answer-trigger-tip__demo-line">√2</span></span></span>
-                        <span class="answer-trigger-tip__arrow">→</span>
-                        <span class="answer-trigger-tip__step"><span class="answer-trigger-tip__step-head"><span class="answer-trigger-tip__number">2</span>输入：在 √2 后补充 @@</span><span class="answer-trigger-tip__demo"><span class="answer-trigger-tip__demo-number">①</span><span class="answer-trigger-tip__demo-line answer-trigger-tip__demo-input">√2@@<i class="answer-trigger-tip__caret"></i></span></span></span>
-                        <span class="answer-trigger-tip__arrow">→</span>
-                        <span class="answer-trigger-tip__step"><span class="answer-trigger-tip__step-head"><span class="answer-trigger-tip__number">3</span>结果</span><span class="answer-trigger-tip__demo"><span class="answer-trigger-tip__demo-number">①</span><span class="answer-trigger-tip__demo-line">√2</span><i class="answer-trigger-tip__separator">/</i><span class="answer-trigger-tip__demo-line answer-trigger-tip__alt-line">输入备选答案</span></span></span>
-                      </span>
-                      <span class="answer-trigger-tip__note"><span class="answer-trigger-tip__info">i</span>注：仅手动输入 @@ 时触发，粘贴或识别出的 @@ 不触发。</span>
-                    </span></span> 🔗
+                    <div class="field__label field__label--row"><span>子题答案</span> 🔗
                       <div class="grade-tools" data-blank-count="2">
                         <label class="alt-toggle">
                           <input type="checkbox" />添加备选答案
@@ -2063,8 +1858,7 @@
       const toggle = scope.querySelector('.alt-toggle input');
       const field = scope.querySelector('.picture-answer-field');
 
-      // Checking the picture-mode checkbox creates one inline input for each blank,
-      // exactly as entering @@ at the end of its standard answer would do.
+      // Both modes use the same checkbox to create one inline input for each blank.
       toggle.addEventListener('change', async () => {
         if (toggle.checked) {
           let first = null;
