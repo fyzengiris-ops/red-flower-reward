@@ -1027,6 +1027,12 @@
       gap: 5px;
       flex: 0 0 auto;
       min-width: 0;
+      max-width: 100%;
+    }
+    /* Keep the final editor and its add button together on the same flex line. */
+    .inline-alt-item:last-child {
+      flex: 1 1 auto;
+      min-width: min(100%, calc(4em + 92px));
     }
     .inline-alt-separator {
       display: inline-grid;
@@ -1046,21 +1052,29 @@
     .inline-alt-input {
       display: inline-block;
       flex: 0 0 auto;
-      min-width: calc(4em + 10px);
+      min-width: calc(4em + 16px);
       width: auto;
       box-sizing: border-box;
-      padding: 0 5px 7px;
+      padding: 0 7px 7px;
       border-bottom: 1px solid var(--teal);
       outline: none;
       color: #33414d;
       cursor: text;
       white-space: nowrap;
     }
-    .inline-alt-input:empty { width: calc(4em + 10px); }
+    .inline-alt-input:empty { width: max-content; }
     .inline-alt-input:empty::before {
       content: attr(data-placeholder);
+      display: inline-block;
+      white-space: nowrap;
+      letter-spacing: normal;
       color: #9aa5af;
       pointer-events: none;
+    }
+    .inline-alt-item:last-child .inline-alt-input {
+      flex: 1 1 auto;
+      width: auto;
+      min-width: calc(4em + 16px);
     }
     .inline-alt-delete {
       display: inline-grid;
@@ -1100,8 +1114,8 @@
     .inline-alt-add:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
     .inline-alt-add:disabled { color: #b8c1c8; background: #f5f7f8; cursor: not-allowed; }
     .inline-alt-add-wrap { flex: 0 0 24px; display: inline-flex; align-items: flex-start; }
-    .inline-alt-item { max-width: 100%; }
     .inline-alt-input { max-width: 100%; overflow-wrap: anywhere; white-space: pre-wrap; }
+    .inline-alt-separator, .inline-alt-delete { flex-shrink: 0; }
 
     .alt-field { display: none; }
     .alt-scope.is-alt .alt-field { display: block; animation: fade-in .2s ease; }
@@ -1965,7 +1979,7 @@
         button.setAttribute('aria-label', '添加备选答案');
         wrap.append(button);
       }
-      list.append(wrap);
+      list.querySelector('.inline-alt-item:last-child').append(wrap);
       const button = wrap.querySelector('.inline-alt-add');
       button.disabled = count >= INLINE_ALT_MAX;
       const tip = button.disabled ? '每空最多设置5个备选答案' : '添加备选答案';
