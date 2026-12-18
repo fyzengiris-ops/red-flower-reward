@@ -1028,7 +1028,6 @@
       flex: 0 0 auto;
       min-width: 0;
     }
-    .inline-alt-item:nth-last-child(2) { flex: 1 1 auto; min-width: 0; }
     .inline-alt-separator {
       display: inline-grid;
       place-items: center;
@@ -1047,8 +1046,9 @@
     .inline-alt-input {
       display: inline-block;
       flex: 0 0 auto;
-      min-width: 56px;
+      min-width: calc(4em + 10px);
       width: auto;
+      box-sizing: border-box;
       padding: 0 5px 7px;
       border-bottom: 1px solid var(--teal);
       outline: none;
@@ -1056,7 +1056,7 @@
       cursor: text;
       white-space: nowrap;
     }
-    .inline-alt-item:nth-last-child(2) .inline-alt-input { flex: 1; min-width: 56px; }
+    .inline-alt-input:empty { width: calc(4em + 10px); }
     .inline-alt-input:empty::before {
       content: attr(data-placeholder);
       color: #9aa5af;
@@ -1981,7 +1981,7 @@
       item.className = 'inline-alt-item';
       item.innerHTML = `
         <i class="inline-alt-separator" aria-hidden="true">/</i>
-        <span class="inline-alt-input" contenteditable="plaintext-only" role="textbox" data-placeholder="输入备选答案"></span>
+        <span class="inline-alt-input" contenteditable="plaintext-only" role="textbox" aria-label="输入备选答案" data-placeholder="备选答案"></span>
         <button type="button" class="inline-alt-delete" aria-label="删除备选答案">×</button>
       `;
       list.append(item);
@@ -2080,12 +2080,6 @@
         if (addButton) {
           if (addButton.disabled) return;
           const list = addButton.closest('.inline-alt-list');
-          const empty = [...list.querySelectorAll('.inline-alt-input')]
-            .find((input) => !input.textContent.trim());
-          if (empty) {
-            placeInlineCaret(empty);
-            return;
-          }
           const editor = list.closest('.fill-answer-row').querySelector('.recognition-answer');
           const nextInput = addInlineAlternative(editor);
           if (nextInput) placeInlineCaret(nextInput);
